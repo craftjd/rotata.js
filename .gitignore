@@ -1,0 +1,7 @@
+.cursor/
+.cursorrules
+cursor-help/
+AGENTS.md
+**/git-rebuild*/
+.DS_Store
+Thumbs.db
