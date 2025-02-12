@@ -15,15 +15,38 @@
         </header>
 
         <div class="viewer-wrap">
-            <div id="progressElement" aria-hidden="true"><div></div></div>
+            <div
+                id="rotata"
+                class="rotata"
+                data-rotata
+                data-rotata-options='{"images": 72, "sensitivity": 8}'
+                data-rotata-status
+            >
+                <img
+                    class="rotata-poster"
+                    decoding="async"
+                    src="assets/images/Karie_360_01.jpg"
+                    alt=""
+                >
+                <div class="rotataImages"></div>
+                <div class="imageContainerLarge" aria-hidden="true"></div>
+                <canvas class="canvas"></canvas>
+                <div class="rotata-toggler" aria-hidden="true"></div>
 
-            <div id="rotata" class="rotata">
-                <div class="canvas">
-                    <div class="rotataImages"></div>
+                <div class="info">
+                    <div class="onFirstDrag">
+                        <svg class="drag-hint" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="-431.2 270.9 99.3 14.5" aria-hidden="true">
+                            <path d="M-378.7 283.5v1.8l7.8-2.8-7.8-2.7v2h-.6c-5.1 0-16.6-.4-26.3-1.1-19.3-1.3-19.4-2.7-19.4-3.3 0-.6-.1-1.7 14.2-3.2v-.1c-19 1.6-20.4 3.2-20.4 3.6 0 .2.6 2 18.4 3.9 10.4 1.1 22.9 1.8 31.8 1.8h1.9l.4.1zM-365.5 281.2v1.1c5.7-.2 10.9-.6 15.6-1h.4c17.1-1.5 17.6-3.5 17.6-3.8 0-.8-3.7-2.7-17.4-3.8 8 .7 12 1.8 12 3.2 0 .5 0 2.2-14 3.4-5.2.5-9.7.7-14.2.9z"></path>
+                        </svg>
+                    </div>
+                    <div class="beforeInit">
+                        <p class="beforeInit__label">Click to enable</p>
+                    </div>
+                    <div id="progressElement" class="progress">
+                        <div class="bar"></div>
+                    </div>
                 </div>
             </div>
-
-            <p class="page__hint">Load frames from <code>demo/assets/images/</code> (see script).</p>
         </div>
     </main>
 
@@ -31,20 +54,32 @@
     <script src="js/rotata.js"></script>
     <script>
         (function () {
-            var frameCount = 36;
+            var frameCount = 72;
             var pad = function (n) {
                 return n < 10 ? '0' + n : String(n);
             };
             var imagePaths = [];
 
             for (var i = 1; i <= frameCount; i++) {
-                imagePaths.push('assets/images/frame-' + pad(i) + '.jpg');
+                imagePaths.push('assets/images/Karie_360_' + pad(i) + '.jpg');
             }
 
-            $('#rotata').rotata({
+            var $root = $('#rotata');
+            var $progress = $('#progressElement');
+
+            $root.rotata({
                 imagePaths: imagePaths,
-                images: frameCount,
+                onLoadProgress: function () {
+                    $progress.css({ opacity: 1, display: 'block' });
+                },
+                onFirstDrag: function ($el) {
+                    $el.find('.onFirstDrag').css('opacity', 1);
+                    $el.find('.beforeInit').hide();
+                },
                 afterInit: function ($el) {
+                    $progress.css({ opacity: 0, display: 'none' });
+                    $el.find('.beforeInit').hide();
+                    $el.find('.rotata-poster').css('visibility', 'hidden');
                     $el.find('.rotataImages img').first().addClass('show');
                 }
             });

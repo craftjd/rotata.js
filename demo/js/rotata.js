@@ -111,8 +111,11 @@
             }
 
             var progress = document.getElementById('progressElement');
-            if (progress && progress.firstElementChild) {
-                progress.firstElementChild.style.width = percent + '%';
+            if (progress) {
+                var bar = progress.querySelector('.bar') || progress.firstElementChild;
+                if (bar) {
+                    bar.style.width = percent + '%';
+                }
             }
         };
 

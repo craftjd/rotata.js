@@ -1,3 +1,9 @@
+:root {
+    --gray-200: #e4e4e7;
+    --gray-600: #52525b;
+    --text-muted: #71717a;
+}
+
 body {
     font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     color: #1a1a1a;
@@ -23,7 +29,7 @@ body {
 .page__lead {
     margin-top: 0.35rem;
     font-size: 0.95rem;
-    color: #52525b;
+    color: var(--text-muted);
 }
 
 .viewer-wrap {
@@ -33,61 +39,132 @@ body {
     padding: 1rem;
 }
 
-#progressElement {
-    height: 4px;
-    margin-bottom: 1rem;
-    background: #e4e4e7;
-    border-radius: 999px;
-    overflow: hidden;
-}
-
-#progressElement > div {
-    width: 0;
-    height: 100%;
-    background: #2563eb;
-    transition: width 0.15s ease-out;
-}
-
 .rotata {
     position: relative;
     width: 100%;
     max-width: 640px;
     margin: 0 auto;
-    aspect-ratio: 1 / 1;
+    cursor: pointer;
     user-select: none;
     touch-action: none;
+    padding-bottom: 1.5rem;
 }
 
-.rotata .canvas {
-    position: relative;
+.rotata-poster {
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+}
+
+.rotataImages {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
+    z-index: 1;
     overflow: hidden;
     border-radius: 0.5rem;
-    background: #fafafa;
 }
 
-.rotata .rotataImages {
+.rotataImages img {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    max-width: 100%;
+    height: auto;
 }
 
-.rotata .rotataImages img {
+.rotataImages img.show {
+    visibility: visible;
+}
+
+.imageContainerLarge {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.canvas {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+    z-index: 8;
+    height: 100%;
+    width: 100%;
+}
+
+.rotata-toggler {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+}
+
+.info {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: 4;
+    width: 100%;
+    max-width: 20rem;
+    height: 50px;
+    transform: translate(-50%, 50%);
+    text-align: center;
+    opacity: 1;
+    pointer-events: none;
+}
+
+.onFirstDrag {
+    opacity: 0.35;
+    color: var(--gray-600);
+}
+
+.drag-hint {
+    display: block;
+    width: 6.25rem;
+    margin: 0 auto;
+}
+
+.beforeInit__label {
+    margin: 0;
+    font-size: 14px;
+    text-align: center;
+    color: var(--gray-600);
+}
+
+.beforeInit {
+    transition: opacity 300ms ease;
+}
+
+.progress {
+    margin: 8px auto;
+    padding: 0;
+    width: 100px;
+    height: 4px;
+    overflow: hidden;
+    background: var(--gray-200);
+    border-radius: 3px;
+    opacity: 0;
     display: none;
 }
 
-.rotata .rotataImages img.show {
-    display: block;
-}
-
-.page__hint {
-    margin-top: 1rem;
-    font-size: 0.85rem;
-    color: #71717a;
-    text-align: center;
+.bar {
+    position: relative;
+    float: left;
+    min-width: 1%;
+    height: 100%;
+    width: 0;
+    background: var(--gray-600);
 }
