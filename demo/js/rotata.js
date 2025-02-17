@@ -1,6 +1,10 @@
 (function ($) {
     'use strict';
 
+    var POINTER_DOWN = 'mousedown.rotata touchstart.rotata';
+    var POINTER_MOVE = 'mousemove.rotata touchmove.rotata';
+    var POINTER_UP = 'mouseup.rotata touchend.rotata touchcancel.rotata';
+
     $.fn.rotata = function (options) {
         if (!options || !options.imagePaths) {
             return this;
@@ -22,9 +26,11 @@
         var currentImage = 0;
         var previousImage = 0;
         var canvas = el.find('.canvas').first();
+        var toggler = el.find('.rotata-toggler').first();
         var imageContainer = el.find('.rotataImages').first();
         var images = $();
         var animationId = null;
+        var orientationTimer = null;
 
         var defaults = {
             sensitivity: 0.1,
@@ -33,24 +39,37 @@
             images: 36,
             autoplay: false,
             playSpeed: 420,
+            requireClickToLoad: false,
+            prefetchCount: 0,
+            clickDebounceMs: 400,
             beforeInit: null,
             afterInit: null,
             onFirstDrag: null,
-            onLoadProgress: null
+            onLoadProgress: null,
+            onReady: null
         };
 
-        var dataSettings = el.attr('data-rotata-options')
-            ? JSON.parse(el.attr('data-rotata-options'))
-            : {};
+        var dataSettings = {};
+        try {
+            if (el.attr('data-rotata-options')) {
+                dataSettings = JSON.parse(el.attr('data-rotata-options'));
+            }
+        } catch (parseError) {
+            dataSettings = {};
+        }
 
         this.settings = $.extend({}, defaults, dataSettings, settings);
 
         this.properties = {
             isLoaded: false,
+            readyToRotate: false,
+            loadStarted: false,
+            isLoading: false,
             isClicked: false,
             currentPositionX: null,
             hasBeenDragged: false,
-            isPlaying: false
+            isPlaying: false,
+            lastEnableClickAt: 0
         };
 
         function inertiaPoint() {
@@ -79,6 +98,25 @@
             };
         }
 
+        this.getPointerX = function (event) {
+            if (event.type.indexOf('touch') === 0) {
+                var touches =
+                    event.touches ||
+                    (event.originalEvent && event.originalEvent.touches) ||
+                    event.changedTouches ||
+                    (event.originalEvent && event.originalEvent.changedTouches);
+                if (touches && touches.length) {
+                    return touches[0].clientX;
+                }
+            }
+
+            if (typeof event.clientX === 'number') {
+                return event.clientX;
+            }
+
+            return event.pageX;
+        };
+
         this.findClosestThatDividesInto = function (total, number) {
             if (total % number === 0) {
                 return number;
@@ -103,7 +141,7 @@
         };
 
         this.setLoadProgress = function (loaded, total) {
-            var percent = Math.round((loaded / total) * 100);
+            var percent = total ? Math.round((loaded / total) * 100) : 0;
 
             if (typeof this.settings.onLoadProgress === 'function') {
                 this.settings.onLoadProgress(percent, loaded, total);
@@ -119,46 +157,115 @@
             }
         };
 
+        this.setStatus = function (status) {
+            el.attr('data-rotata-status', status);
+        };
+
         this.init = function () {
             if (typeof this.settings.beforeInit === 'function') {
                 this.settings.beforeInit(el);
             }
 
-            el.attr('data-rotata-status', 'initiated');
+            this.setStatus('initiated');
+            el.addClass('rotata--idle');
 
             images = el.find('.rotataImages img');
             this.properties.isClicked = false;
-
             canvas.css('cursor', this.settings.cursorHoverName);
         };
 
-        this.loadImages = function (imageList, callback) {
-            if (this.properties.isLoaded) {
+        this.prefetch = function (imageList, count) {
+            var limit = Math.min(count, imageList.length);
+
+            for (var i = 0; i < limit; i++) {
+                var warm = new window.Image();
+                if ('decoding' in warm) {
+                    warm.decoding = 'async';
+                }
+                warm.src = imageList[i];
+            }
+        };
+
+        this.bindClickToLoad = function () {
+            var self = this;
+
+            function onEnableClick(event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                var now = Date.now();
+                if (now - self.properties.lastEnableClickAt < self.settings.clickDebounceMs) {
+                    return;
+                }
+                self.properties.lastEnableClickAt = now;
+
+                if (self.properties.loadStarted || self.properties.readyToRotate) {
+                    return;
+                }
+
+                self.beginLoad();
+            }
+
+            toggler.on('click', onEnableClick);
+            canvas.on('click', onEnableClick);
+        };
+
+        this.beginLoad = function () {
+            if (this.properties.loadStarted) {
                 return;
             }
 
+            this.properties.loadStarted = true;
+            this.properties.isLoading = true;
+            el.removeClass('rotata--idle').addClass('rotata--loading');
+            this.setStatus('loading');
+
+            this.loadImages(this.settings.imagePaths, this.onAllImagesReady.bind(this));
+        };
+
+        this.onAllImagesReady = function () {
+            this.properties.isLoading = false;
+            this.properties.isLoaded = true;
+            this.properties.readyToRotate = true;
+
+            el.removeClass('rotata--loading').addClass('rotata--ready');
+            this.setStatus('ready');
+
+            if (images.length) {
+                images.removeClass('show');
+                images.eq(0).addClass('show');
+                previousImage = 0;
+                currentImage = 0;
+            }
+
+            toggler.hide();
+            this.attachListeners();
+            this.bindOrientation();
+
+            if (typeof this.settings.onReady === 'function') {
+                this.settings.onReady(el);
+            }
+
+            if (typeof this.settings.afterInit === 'function') {
+                this.settings.afterInit(el);
+            }
+
+            if (this.settings.autoplay) {
+                this.autoplay();
+            }
+        };
+
+        this.loadImages = function (imageList, callback) {
             var self = this;
             var count = 0;
             var preloaded = images.length > 0;
             var total = imageList.length + images.length;
+            var sourcesToLoad = [];
 
             if (preloaded) {
                 images.each(function () {
                     $(this).clone().appendTo(imageContainer);
                 });
-            }
-
-            function done() {
-                images = imageContainer.find('img');
-                self.properties.isLoaded = true;
-                self.attachListeners();
-                callback();
-            }
-
-            function check(target, loaded) {
-                if (loaded === target) {
-                    done();
-                }
             }
 
             var greaterThanHalf = this.settings.images > total / 2;
@@ -180,16 +287,39 @@
                 if (skipInterval > 1 && i % skipInterval !== 0) {
                     continue;
                 }
+                sourcesToLoad.push(imageList[i]);
+            }
 
+            var expectedCount = sourcesToLoad.length;
+
+            if (!expectedCount) {
+                callback();
+                return;
+            }
+
+            function markLoaded() {
+                count++;
+                self.setLoadProgress(count, expectedCount);
+                if (count >= expectedCount) {
+                    images = imageContainer.find('img');
+                    callback();
+                }
+            }
+
+            for (var j = 0; j < sourcesToLoad.length; j++) {
                 var img = document.createElement('img');
-                img.src = imageList[i];
+                img.alt = '';
+                img.draggable = false;
+                img.src = sourcesToLoad[j];
 
                 img.addEventListener('load', function () {
                     if (this.complete) {
-                        count++;
-                        self.setLoadProgress(count, imageList.length);
-                        check(dividesInto, count);
+                        markLoaded();
                     }
+                });
+
+                img.addEventListener('error', function () {
+                    markLoaded();
                 });
 
                 imageContainer.append(img);
@@ -204,11 +334,69 @@
 
         this.activate = function () {
             if (this.isMobileBrowser()) {
-                this.settings.sensitivity = 4;
+                this.settings.sensitivity =
+                    this.settings.sensitivity > 2
+                        ? this.settings.sensitivity
+                        : 4;
+                el.addClass('rotata--mobile');
             }
         };
 
+        this.onOrientationChange = function () {
+            if (!images.length) {
+                return;
+            }
+
+            var landscape = window.innerWidth > window.innerHeight;
+
+            if (landscape) {
+                images.css({ width: 'auto', height: '100%' });
+            } else {
+                images.css({ width: '100%', height: 'auto' });
+            }
+
+            if (!this.isMobileBrowser()) {
+                return;
+            }
+
+            if (landscape) {
+                canvas.css({
+                    width: 'auto',
+                    height: '100%',
+                    left: '50%',
+                    top: '',
+                    transform: 'translateX(-50%)',
+                    margin: '0'
+                });
+            } else {
+                canvas.css({
+                    width: '100%',
+                    height: 'auto',
+                    top: '50%',
+                    left: '',
+                    transform: 'translateY(-50%)'
+                });
+            }
+        };
+
+        this.bindOrientation = function () {
+            var self = this;
+
+            this.onOrientationChange();
+
+            $(window).on('resize.rotata orientationchange.rotata', function () {
+                window.clearTimeout(orientationTimer);
+                orientationTimer = window.setTimeout(function () {
+                    self.onOrientationChange();
+                }, 200);
+            });
+        };
+
         this.updateFrame = function (direction, speed) {
+            if (!this.properties.readyToRotate || !images.length) {
+                return;
+            }
+
             if (direction === 'prev') {
                 currentImage = currentImage + speed;
                 if (currentImage >= images.length) {
@@ -241,52 +429,41 @@
             var self = this;
             var mouseTracker = new inertiaPoint();
 
-            images.on('mousedown touchstart', function (e) {
+            images.on(POINTER_DOWN, function (e) {
                 e.preventDefault();
             });
 
-            canvas.on('mousedown touchstart', function (e) {
-                e.preventDefault();
-                canvas.css('cursor', self.settings.cursorActiveName);
-
-                if (e.type === 'touchstart') {
-                    var touches = e.touches || (e.originalEvent && e.originalEvent.touches);
-                    if (touches && touches.length === 1) {
-                        self.properties.currentPositionX = touches[0].clientX;
-                    }
-                } else {
-                    self.properties.currentPositionX = e.pageX;
+            canvas.on(POINTER_DOWN, function (e) {
+                if (!self.properties.readyToRotate) {
+                    return;
                 }
 
+                if (e.type === 'touchstart' && e.originalEvent && e.originalEvent.touches.length > 1) {
+                    return;
+                }
+
+                e.preventDefault();
+                canvas.css('cursor', self.settings.cursorActiveName);
+                self.properties.currentPositionX = self.getPointerX(e);
                 self.properties.isClicked = true;
 
-                $(window).on('mousemove.rotata touchmove.rotata', function (moveEvent) {
-                    if (!self.properties.isClicked) {
+                $(window).on(POINTER_MOVE, function (moveEvent) {
+                    if (!self.properties.isClicked || !self.properties.readyToRotate) {
                         return;
                     }
 
-                    if (!self.properties.hasBeenDragged && typeof self.settings.onFirstDrag === 'function') {
+                    if (
+                        !self.properties.hasBeenDragged &&
+                        typeof self.settings.onFirstDrag === 'function'
+                    ) {
                         self.settings.onFirstDrag(el);
                     }
 
-                    var xPosition = moveEvent.pageX;
+                    var xPosition = self.getPointerX(moveEvent);
                     var newPos = mouseTracker.update(
                         xPosition,
                         self.properties.currentPositionX
                     );
-
-                    if (moveEvent.type === 'touchmove') {
-                        var touchList =
-                            moveEvent.touches ||
-                            (moveEvent.originalEvent && moveEvent.originalEvent.touches);
-                        if (touchList && touchList.length) {
-                            xPosition = touchList[0].pageX;
-                            newPos = mouseTracker.update(
-                                xPosition,
-                                self.properties.currentPositionX
-                            );
-                        }
-                    }
 
                     var delta = Math.abs(self.properties.currentPositionX - xPosition);
                     if (delta >= self.settings.sensitivity) {
@@ -304,33 +481,29 @@
                 return false;
             });
 
-            $(window).on('mouseup.rotata touchend.rotata', function () {
+            $(window).on(POINTER_UP, function () {
                 if (self.properties.isClicked) {
                     self.properties.isClicked = false;
-                    $(window).off('mousemove.rotata touchmove.rotata');
+                    $(window).off(POINTER_MOVE);
                 }
             });
 
-            canvas.on('mouseup touchend', function () {
+            canvas.on('mouseup touchend touchcancel', function () {
                 canvas.css('cursor', self.settings.cursorHoverName);
             });
         };
 
         this.init();
-        this.loadImages(
-            this.settings.imagePaths,
-            function () {
-                el.find('.rotata-toggler').hide();
-
-                if (typeof this.settings.afterInit === 'function') {
-                    this.settings.afterInit(el);
-                }
-
-                if (this.settings.autoplay) {
-                    this.autoplay();
-                }
-            }.bind(this)
-        );
         this.activate();
+
+        if (this.settings.prefetchCount > 0) {
+            this.prefetch(this.settings.imagePaths, this.settings.prefetchCount);
+        }
+
+        if (this.settings.requireClickToLoad) {
+            this.bindClickToLoad();
+        } else {
+            this.beginLoad();
+        }
     }
 })(jQuery);

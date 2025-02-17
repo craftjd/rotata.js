@@ -2,12 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>rotata.js demo</title>
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/demo.css">
+    <link rel="preload" href="assets/images/Karie_360_01.jpg" as="image">
+    <link rel="prefetch" href="assets/images/Karie_360_02.jpg" as="image">
+    <link rel="prefetch" href="assets/images/Karie_360_03.jpg" as="image">
 </head>
 <body>
+    <noscript>
+        <p class="rotata-fallback">This demo requires JavaScript to run the 360° viewer.</p>
+    </noscript>
+
     <main class="page">
         <header class="page__header">
             <h1 class="page__title">rotata</h1>
@@ -15,23 +22,27 @@
         </header>
 
         <div class="viewer-wrap">
+            <p id="rotata-unsupported" class="rotata-fallback" hidden>
+                Your browser is too old for this demo. You can still view the product photo below.
+            </p>
+
             <div
                 id="rotata"
                 class="rotata"
                 data-rotata
-                data-rotata-options='{"images": 72, "sensitivity": 8}'
+                data-rotata-options='{"images": 72, "sensitivity": 8, "requireClickToLoad": true, "prefetchCount": 12}'
                 data-rotata-status
             >
                 <img
                     class="rotata-poster"
                     decoding="async"
                     src="assets/images/Karie_360_01.jpg"
-                    alt=""
+                    alt="Product 360 view preview"
                 >
                 <div class="rotataImages"></div>
                 <div class="imageContainerLarge" aria-hidden="true"></div>
                 <canvas class="canvas"></canvas>
-                <div class="rotata-toggler" aria-hidden="true"></div>
+                <button type="button" class="rotata-toggler" aria-label="Click to load and enable 360 view"></button>
 
                 <div class="info">
                     <div class="onFirstDrag">
@@ -42,7 +53,8 @@
                     <div class="beforeInit">
                         <p class="beforeInit__label">Click to enable</p>
                     </div>
-                    <div id="progressElement" class="progress">
+                    <p class="loadingLabel" hidden>Loading…</p>
+                    <div id="progressElement" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                         <div class="bar"></div>
                     </div>
                 </div>
@@ -54,6 +66,22 @@
     <script src="js/rotata.js"></script>
     <script>
         (function () {
+            function supportsRotata() {
+                return !!(
+                    window.jQuery &&
+                    document.querySelector &&
+                    window.JSON &&
+                    typeof document.addEventListener === 'function' &&
+                    'classList' in document.documentElement
+                );
+            }
+
+            if (!supportsRotata()) {
+                document.getElementById('rotata').hidden = true;
+                document.getElementById('rotata-unsupported').hidden = false;
+                return;
+            }
+
             var frameCount = 72;
             var pad = function (n) {
                 return n < 10 ? '0' + n : String(n);
@@ -66,21 +94,25 @@
 
             var $root = $('#rotata');
             var $progress = $('#progressElement');
+            var $beforeInit = $root.find('.beforeInit');
+            var $loadingLabel = $root.find('.loadingLabel');
 
             $root.rotata({
                 imagePaths: imagePaths,
-                onLoadProgress: function () {
+                onLoadProgress: function (percent) {
+                    $beforeInit.hide();
+                    $loadingLabel.removeAttr('hidden');
                     $progress.css({ opacity: 1, display: 'block' });
+                    $progress.attr('aria-valuenow', String(percent));
+                },
+                onReady: function ($el) {
+                    $loadingLabel.attr('hidden', 'hidden');
+                    $progress.css({ opacity: 0, display: 'none' });
+                    $el.find('.rotata-poster').css('visibility', 'hidden');
                 },
                 onFirstDrag: function ($el) {
                     $el.find('.onFirstDrag').css('opacity', 1);
                     $el.find('.beforeInit').hide();
-                },
-                afterInit: function ($el) {
-                    $progress.css({ opacity: 0, display: 'none' });
-                    $el.find('.beforeInit').hide();
-                    $el.find('.rotata-poster').css('visibility', 'hidden');
-                    $el.find('.rotataImages img').first().addClass('show');
                 }
             });
         })();
