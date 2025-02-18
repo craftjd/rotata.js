@@ -255,12 +255,66 @@
             }
         };
 
+        this.whenImageDecoded = function (img, done) {
+            if (
+                typeof img.decode === 'function' &&
+                img.complete &&
+                img.naturalWidth > 0
+            ) {
+                img.decode().then(done).catch(done);
+                return;
+            }
+            done();
+        };
+
+        this.waitForAllDecoded = function (imgElements, done) {
+            if (!imgElements.length) {
+                done();
+                return;
+            }
+
+            var self = this;
+            var remaining = imgElements.length;
+
+            function finishOne() {
+                remaining--;
+                if (remaining <= 0) {
+                    done();
+                }
+            }
+
+            for (var i = 0; i < imgElements.length; i++) {
+                self.whenImageDecoded(imgElements[i], finishOne);
+            }
+        };
+
+        this.bindImageElement = function (imgEl, src, onSettled) {
+            var settled = false;
+
+            function settle() {
+                if (settled) {
+                    return;
+                }
+                settled = true;
+                onSettled(imgEl);
+            }
+
+            imgEl.addEventListener('load', settle);
+            imgEl.addEventListener('error', settle);
+            imgEl.src = src;
+
+            if (imgEl.complete) {
+                settle();
+            }
+        };
+
         this.loadImages = function (imageList, callback) {
             var self = this;
-            var count = 0;
+            var settledCount = 0;
             var preloaded = images.length > 0;
             var total = imageList.length + images.length;
             var sourcesToLoad = [];
+            var loadedElements = [];
 
             if (preloaded) {
                 images.each(function () {
@@ -297,32 +351,40 @@
                 return;
             }
 
-            function markLoaded() {
-                count++;
-                self.setLoadProgress(count, expectedCount);
-                if (count >= expectedCount) {
+            var slots = new Array(expectedCount);
+
+            function onImageSettled(index, imgEl) {
+                slots[index] = imgEl;
+                settledCount++;
+                self.setLoadProgress(settledCount, expectedCount);
+
+                if (settledCount < expectedCount) {
+                    return;
+                }
+
+                for (var k = 0; k < slots.length; k++) {
+                    imageContainer.append(slots[k]);
+                }
+                loadedElements = slots.slice();
+
+                self.waitForAllDecoded(loadedElements, function () {
                     images = imageContainer.find('img');
                     callback();
-                }
+                });
             }
 
             for (var j = 0; j < sourcesToLoad.length; j++) {
-                var img = document.createElement('img');
-                img.alt = '';
-                img.draggable = false;
-                img.src = sourcesToLoad[j];
-
-                img.addEventListener('load', function () {
-                    if (this.complete) {
-                        markLoaded();
+                (function (index) {
+                    var img = document.createElement('img');
+                    img.alt = '';
+                    img.draggable = false;
+                    if ('loading' in img) {
+                        img.loading = 'eager';
                     }
-                });
-
-                img.addEventListener('error', function () {
-                    markLoaded();
-                });
-
-                imageContainer.append(img);
+                    self.bindImageElement(img, sourcesToLoad[index], function (imgEl) {
+                        onImageSettled(index, imgEl);
+                    });
+                })(j);
             }
         };
 
