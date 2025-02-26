@@ -1,0 +1,93 @@
+body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: #1a1a1a;
+    background: #f4f4f5;
+}
+
+.page {
+    max-width: 56rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+}
+
+.page__header {
+    margin-bottom: 1.5rem;
+}
+
+.page__title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.page__lead {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    color: #52525b;
+}
+
+.viewer-wrap {
+    background: #fff;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    padding: 1rem;
+}
+
+#progressElement {
+    height: 4px;
+    margin-bottom: 1rem;
+    background: #e4e4e7;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+#progressElement > div {
+    width: 0;
+    height: 100%;
+    background: #2563eb;
+    transition: width 0.15s ease-out;
+}
+
+.rotata {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    user-select: none;
+    touch-action: none;
+}
+
+.rotata .canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: #fafafa;
+}
+
+.rotata .rotataImages {
+    position: absolute;
+    inset: 0;
+}
+
+.rotata .rotataImages img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+}
+
+.rotata .rotataImages img.show {
+    display: block;
+}
+
+.page__hint {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #71717a;
+    text-align: center;
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rotata.js demo</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+    <main class="page">
+        <header class="page__header">
+            <h1 class="page__title">rotata</h1>
+            <p class="page__lead">Drag horizontally to spin the 360° product view.</p>
+        </header>
+
+        <div class="viewer-wrap">
+            <div id="progressElement" aria-hidden="true"><div></div></div>
+
+            <div id="rotata" class="rotata">
+                <div class="canvas">
+                    <div class="rotataImages"></div>
+                </div>
+            </div>
+
+            <p class="page__hint">Load frames from <code>demo/assets/images/</code> (see script).</p>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <script src="js/rotata.js"></script>
+    <script>
+        (function () {
+            var frameCount = 36;
+            var pad = function (n) {
+                return n < 10 ? '0' + n : String(n);
+            };
+            var imagePaths = [];
+
+            for (var i = 1; i <= frameCount; i++) {
+                imagePaths.push('assets/images/frame-' + pad(i) + '.jpg');
+            }
+
+            $('#rotata').rotata({
+                imagePaths: imagePaths,
+                images: frameCount,
+                afterInit: function ($el) {
+                    $el.find('.rotataImages img').first().addClass('show');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
