@@ -62,17 +62,17 @@
         </div>
     </main>
 
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
     <script src="js/rotata.js"></script>
     <script>
         (function () {
             function supportsRotata() {
                 return !!(
-                    window.jQuery &&
+                    window.Rotata &&
                     document.querySelector &&
                     window.JSON &&
                     typeof document.addEventListener === 'function' &&
-                    'classList' in document.documentElement
+                    'classList' in document.documentElement &&
+                    typeof WeakMap === 'function'
                 );
             }
 
@@ -87,32 +87,33 @@
                 return n < 10 ? '0' + n : String(n);
             };
             var imagePaths = [];
-
             for (var i = 1; i <= frameCount; i++) {
                 imagePaths.push('assets/images/Karie_360_' + pad(i) + '.jpg');
             }
 
-            var $root = $('#rotata');
-            var $progress = $('#progressElement');
-            var $beforeInit = $root.find('.beforeInit');
-            var $loadingLabel = $root.find('.loadingLabel');
+            var root = document.getElementById('rotata');
+            var progress = document.getElementById('progressElement');
+            var beforeInit = root.querySelector('.beforeInit');
+            var loadingLabel = root.querySelector('.loadingLabel');
 
-            $root.rotata({
+            Rotata.create(root, {
                 imagePaths: imagePaths,
                 onLoadProgress: function (percent) {
-                    $beforeInit.hide();
-                    $loadingLabel.removeAttr('hidden');
-                    $progress.css({ opacity: 1, display: 'block' });
-                    $progress.attr('aria-valuenow', String(percent));
+                    beforeInit.style.display = 'none';
+                    loadingLabel.hidden = false;
+                    progress.style.opacity = '1';
+                    progress.style.display = 'block';
+                    progress.setAttribute('aria-valuenow', String(percent));
                 },
-                onReady: function ($el) {
-                    $loadingLabel.attr('hidden', 'hidden');
-                    $progress.css({ opacity: 0, display: 'none' });
-                    $el.find('.rotata-poster').css('visibility', 'hidden');
+                onReady: function (el) {
+                    loadingLabel.hidden = true;
+                    progress.style.opacity = '0';
+                    progress.style.display = 'none';
+                    el.querySelector('.rotata-poster').style.visibility = 'hidden';
                 },
-                onFirstDrag: function ($el) {
-                    $el.find('.onFirstDrag').css('opacity', 1);
-                    $el.find('.beforeInit').hide();
+                onFirstDrag: function (el) {
+                    el.querySelector('.onFirstDrag').style.opacity = '1';
+                    el.querySelector('.beforeInit').style.display = 'none';
                 }
             });
         })();
