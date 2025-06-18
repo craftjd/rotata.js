@@ -43,16 +43,56 @@
         el.style.cursor = value;
     }
 
+    /** @param {number} limit */
+    function createConcurrencyPool(limit) {
+        var active = 0;
+        var waiting = [];
+
+        function finish() {
+            active--;
+            pump();
+        }
+
+        function pump() {
+            while (active < limit && waiting.length) {
+                active++;
+                waiting.shift()(finish);
+            }
+        }
+
+        return function run(task) {
+            waiting.push(task);
+            pump();
+        };
+    }
+
+    function getLoadConcurrency() {
+        var memory = navigator.deviceMemory;
+        var cores = navigator.hardwareConcurrency;
+        if (typeof memory === 'number' && memory <= 2) {
+            return 3;
+        }
+        if (typeof cores === 'number' && cores <= 2) {
+            return 4;
+        }
+        return 6;
+    }
+
     function Rotata(root, settings) {
         this.root = root;
         this.canvas = qs(root, '.canvas');
         this.toggler = qs(root, '.rotata-toggler');
         this.imageContainer = qs(root, '.rotataImages');
-        this.images = [];
+        this.frames = [];
+        this.ctx = this.canvas && this.canvas.getContext
+            ? this.canvas.getContext('2d', { alpha: false })
+            : null;
         this.animationId = null;
         this.orientationTimer = null;
         this.abort = new AbortController();
         this.signal = this.abort.signal;
+        this.currentImage = 0;
+        this.previousImage = 0;
 
         var defaults = {
             sensitivity: 0.1,
@@ -63,6 +103,7 @@
             playSpeed: 420,
             requireClickToLoad: false,
             prefetchCount: 0,
+            loadConcurrency: null,
             clickDebounceMs: 400,
             beforeInit: null,
             afterInit: null,
@@ -81,6 +122,9 @@
         }
 
         this.settings = extend({}, defaults, dataSettings, settings);
+        this.settings.loadConcurrency =
+            this.settings.loadConcurrency || getLoadConcurrency();
+
         this.properties = {
             isLoaded: false,
             readyToRotate: false,
@@ -90,11 +134,9 @@
             currentPositionX: null,
             hasBeenDragged: false,
             isPlaying: false,
-            lastEnableClickAt: 0
+            lastEnableClickAt: 0,
+            activePointerId: null
         };
-
-        this.currentImage = 0;
-        this.previousImage = 0;
 
         this.init();
         this.activate();
@@ -121,7 +163,6 @@
         return {
             update: function (input, ref) {
                 dx = input - ref;
-
                 if (Math.abs(dx) > 0) {
                     framesToJump = Math.min(
                         c * (a - Math.pow(a, -Math.abs(dx) * b)),
@@ -129,7 +170,6 @@
                     );
                     ref += dx;
                 }
-
                 return {
                     posX: Number(ref.toFixed(2)),
                     framesToJump: Number(framesToJump.toFixed())
@@ -139,12 +179,6 @@
     };
 
     Rotata.prototype.getPointerX = function (event) {
-        if (event.type.indexOf('touch') === 0) {
-            var touches = event.touches || event.changedTouches;
-            if (touches && touches.length) {
-                return touches[0].clientX;
-            }
-        }
         if (typeof event.clientX === 'number') {
             return event.clientX;
         }
@@ -195,9 +229,10 @@
         }
         this.setStatus('initiated');
         addClass(this.root, 'rotata--idle');
-        this.images = Array.prototype.slice.call(
-            this.imageContainer.querySelectorAll('img')
-        );
+        if (this.imageContainer) {
+            this.imageContainer.setAttribute('aria-hidden', 'true');
+            hide(this.imageContainer);
+        }
         this.properties.isClicked = false;
         setCursor(this.canvas, this.settings.cursorHoverName);
     };
@@ -244,6 +279,45 @@
         this.loadImages(this.settings.imagePaths, this.onAllImagesReady.bind(this));
     };
 
+    Rotata.prototype.syncCanvasSize = function () {
+        if (!this.canvas || !this.ctx) {
+            return;
+        }
+        var rect = this.canvas.getBoundingClientRect();
+        var dpr = global.devicePixelRatio || 1;
+        var w = Math.max(1, Math.round(rect.width * dpr));
+        var h = Math.max(1, Math.round(rect.height * dpr));
+        if (this.canvas.width !== w || this.canvas.height !== h) {
+            this.canvas.width = w;
+            this.canvas.height = h;
+        }
+    };
+
+    Rotata.prototype.drawFrame = function (index) {
+        if (!this.ctx || !this.frames.length) {
+            return;
+        }
+        var frame = this.frames[index];
+        if (!frame) {
+            return;
+        }
+        this.syncCanvasSize();
+        var cw = this.canvas.width;
+        var ch = this.canvas.height;
+        var iw = frame.width || frame.naturalWidth;
+        var ih = frame.height || frame.naturalHeight;
+        if (!iw || !ih) {
+            return;
+        }
+        var scale = Math.min(cw / iw, ch / ih);
+        var dw = iw * scale;
+        var dh = ih * scale;
+        var dx = (cw - dw) / 2;
+        var dy = (ch - dh) / 2;
+        this.ctx.clearRect(0, 0, cw, ch);
+        this.ctx.drawImage(frame, dx, dy, dw, dh);
+    };
+
     Rotata.prototype.onAllImagesReady = function () {
         this.properties.isLoading = false;
         this.properties.isLoaded = true;
@@ -251,17 +325,12 @@
         removeClass(this.root, 'rotata--loading');
         addClass(this.root, 'rotata--ready');
         this.setStatus('ready');
-        if (this.images.length) {
-            this.images.forEach(function (img) {
-                img.classList.remove('show');
-            });
-            this.images[0].classList.add('show');
-            this.previousImage = 0;
-            this.currentImage = 0;
-        }
+        this.currentImage = 0;
+        this.previousImage = 0;
         hide(this.toggler);
-        this.attachListeners();
         this.bindOrientation();
+        this.drawFrame(0);
+        this.attachListeners();
         if (typeof this.settings.onReady === 'function') {
             this.settings.onReady(this.root);
         }
@@ -273,6 +342,50 @@
         }
     };
 
+    Rotata.prototype.toDrawable = function (img, done) {
+        if (global.createImageBitmap && img.complete && img.naturalWidth > 0) {
+            global
+                .createImageBitmap(img)
+                .then(function (bitmap) {
+                    img.src = '';
+                    done(bitmap);
+                })
+                .catch(function () {
+                    done(img);
+                });
+            return;
+        }
+        done(img);
+    };
+
+    Rotata.prototype.loadOneFrame = function (src, done) {
+        var self = this;
+        var img = new Image();
+        var settled = false;
+
+        function settle() {
+            if (settled) {
+                return;
+            }
+            settled = true;
+            self.whenImageDecoded(img, function () {
+                self.toDrawable(img, done);
+            });
+        }
+
+        img.alt = '';
+        img.draggable = false;
+        if ('loading' in img) {
+            img.loading = 'eager';
+        }
+        img.addEventListener('load', settle);
+        img.addEventListener('error', settle);
+        img.src = src;
+        if (img.complete) {
+            settle();
+        }
+    };
+
     Rotata.prototype.whenImageDecoded = function (img, done) {
         if (typeof img.decode === 'function' && img.complete && img.naturalWidth > 0) {
             img.decode().then(done).catch(done);
@@ -281,56 +394,14 @@
         done();
     };
 
-    Rotata.prototype.waitForAllDecoded = function (imgElements, done) {
-        var self = this;
-        if (!imgElements.length) {
-            done();
-            return;
-        }
-        var remaining = imgElements.length;
-        function finishOne() {
-            remaining--;
-            if (remaining <= 0) {
-                done();
-            }
-        }
-        for (var i = 0; i < imgElements.length; i++) {
-            this.whenImageDecoded(imgElements[i], finishOne);
-        }
-    };
-
-    Rotata.prototype.bindImageElement = function (imgEl, src, onSettled) {
-        var settled = false;
-        function settle() {
-            if (settled) {
-                return;
-            }
-            settled = true;
-            onSettled(imgEl);
-        }
-        imgEl.addEventListener('load', settle);
-        imgEl.addEventListener('error', settle);
-        imgEl.src = src;
-        if (imgEl.complete) {
-            settle();
-        }
-    };
-
     Rotata.prototype.loadImages = function (imageList, callback) {
         var self = this;
         var settledCount = 0;
-        var preloaded = this.images.length > 0;
-        var total = imageList.length + this.images.length;
+        var total = imageList.length;
         var sourcesToLoad = [];
-
-        if (preloaded) {
-            this.images.forEach(function (img) {
-                self.imageContainer.appendChild(img.cloneNode(true));
-            });
-        }
-
         var greaterThanHalf = this.settings.images > total / 2;
         var dividesInto;
+
         if (total === this.settings.images) {
             dividesInto = total;
         } else {
@@ -339,8 +410,8 @@
                 : this.settings.images;
             dividesInto = this.findClosestThatDividesInto(total, ideal);
         }
-        var skipInterval = dividesInto > 1 ? Math.round(total / dividesInto) : 1;
 
+        var skipInterval = dividesInto > 1 ? Math.round(total / dividesInto) : 1;
         for (var i = 0; i < imageList.length; i++) {
             if (skipInterval > 1 && i % skipInterval !== 0) {
                 continue;
@@ -355,34 +426,26 @@
         }
 
         var slots = new Array(expectedCount);
-        function onImageSettled(index, imgEl) {
-            slots[index] = imgEl;
+        var pool = createConcurrencyPool(this.settings.loadConcurrency);
+
+        function checkDone() {
             settledCount++;
             self.setLoadProgress(settledCount, expectedCount);
             if (settledCount < expectedCount) {
                 return;
             }
-            for (var k = 0; k < slots.length; k++) {
-                self.imageContainer.appendChild(slots[k]);
-            }
-            self.waitForAllDecoded(slots.slice(), function () {
-                self.images = Array.prototype.slice.call(
-                    self.imageContainer.querySelectorAll('img')
-                );
-                callback();
-            });
+            self.frames = slots.slice();
+            callback();
         }
 
         for (var j = 0; j < sourcesToLoad.length; j++) {
             (function (index) {
-                var img = document.createElement('img');
-                img.alt = '';
-                img.draggable = false;
-                if ('loading' in img) {
-                    img.loading = 'eager';
-                }
-                self.bindImageElement(img, sourcesToLoad[index], function (imgEl) {
-                    onImageSettled(index, imgEl);
+                pool(function (release) {
+                    self.loadOneFrame(sourcesToLoad[index], function (drawable) {
+                        slots[index] = drawable;
+                        checkDone();
+                        release();
+                    });
                 });
             })(j);
         }
@@ -401,40 +464,17 @@
             }
             addClass(this.root, 'rotata--mobile');
         }
+        if (global.PointerEvent) {
+            addClass(this.root, 'rotata--pointer');
+        }
     };
 
     Rotata.prototype.onOrientationChange = function () {
-        if (!this.images.length) {
-            return;
-        }
         var landscape = window.innerWidth > window.innerHeight;
-        for (var i = 0; i < this.images.length; i++) {
-            var img = this.images[i];
-            if (landscape) {
-                img.style.width = 'auto';
-                img.style.height = '100%';
-            } else {
-                img.style.width = '100%';
-                img.style.height = 'auto';
-            }
-        }
-        if (!this.isMobileBrowser()) {
-            return;
-        }
-        if (landscape) {
-            this.canvas.style.width = 'auto';
-            this.canvas.style.height = '100%';
-            this.canvas.style.left = '50%';
-            this.canvas.style.top = '';
-            this.canvas.style.transform = 'translateX(-50%)';
-            this.canvas.style.margin = '0';
-        } else {
-            this.canvas.style.width = '100%';
-            this.canvas.style.height = 'auto';
-            this.canvas.style.top = '50%';
-            this.canvas.style.left = '';
-            this.canvas.style.transform = 'translateY(-50%)';
-        }
+        removeClass(this.root, 'rotata--landscape');
+        removeClass(this.root, 'rotata--portrait');
+        addClass(this.root, landscape ? 'rotata--landscape' : 'rotata--portrait');
+        this.drawFrame(this.currentImage);
     };
 
     Rotata.prototype.bindOrientation = function () {
@@ -463,24 +503,23 @@
     };
 
     Rotata.prototype.updateFrame = function (direction, speed) {
-        if (!this.properties.readyToRotate || !this.images.length) {
+        if (!this.properties.readyToRotate || !this.frames.length) {
             return;
         }
         if (direction === 'prev') {
             this.currentImage += speed;
-            if (this.currentImage >= this.images.length) {
+            if (this.currentImage >= this.frames.length) {
                 this.currentImage = 0;
             }
         } else if (direction === 'next') {
             this.currentImage -= speed;
             if (this.currentImage < 0) {
-                this.currentImage = this.images.length - 1;
+                this.currentImage = this.frames.length - 1;
             }
         } else {
             return;
         }
-        this.images[this.previousImage].classList.remove('show');
-        this.images[this.currentImage].classList.add('show');
+        this.drawFrame(this.currentImage);
         this.previousImage = this.currentImage;
     };
 
@@ -496,29 +535,80 @@
         var self = this;
         var mouseTracker = this.inertiaPoint();
 
-        this.images.forEach(function (img) {
-            img.addEventListener(
-                'mousedown',
-                function (e) {
-                    e.preventDefault();
+        if (global.PointerEvent) {
+            this.canvas.addEventListener(
+                'pointerdown',
+                function (event) {
+                    if (!self.properties.readyToRotate) {
+                        return;
+                    }
+                    event.preventDefault();
+                    self.properties.activePointerId = event.pointerId;
+                    self.canvas.setPointerCapture(event.pointerId);
+                    setCursor(self.canvas, self.settings.cursorActiveName);
+                    self.properties.currentPositionX = self.getPointerX(event);
+                    self.properties.isClicked = true;
                 },
-                { signal: self.signal }
+                { signal: this.signal }
             );
-            img.addEventListener(
-                'touchstart',
-                function (e) {
-                    e.preventDefault();
-                },
-                { signal: self.signal, passive: false }
-            );
-        });
 
-        function onPointerUp() {
-            if (self.properties.isClicked) {
+            this.canvas.addEventListener(
+                'pointermove',
+                function (event) {
+                    if (
+                        !self.properties.isClicked ||
+                        !self.properties.readyToRotate ||
+                        event.pointerId !== self.properties.activePointerId
+                    ) {
+                        return;
+                    }
+                    if (
+                        !self.properties.hasBeenDragged &&
+                        typeof self.settings.onFirstDrag === 'function'
+                    ) {
+                        self.settings.onFirstDrag(self.root);
+                    }
+                    var xPosition = self.getPointerX(event);
+                    var newPos = mouseTracker.update(
+                        xPosition,
+                        self.properties.currentPositionX
+                    );
+                    var delta = Math.abs(self.properties.currentPositionX - xPosition);
+                    if (delta >= self.settings.sensitivity) {
+                        if (
+                            self.properties.currentPositionX - xPosition >=
+                            self.settings.sensitivity
+                        ) {
+                            self.updateFrame('prev', newPos.framesToJump);
+                        } else {
+                            self.updateFrame('next', newPos.framesToJump);
+                        }
+                        self.properties.currentPositionX = xPosition;
+                    }
+                    self.properties.hasBeenDragged = true;
+                },
+                { signal: this.signal }
+            );
+
+            function endPointer(event) {
+                if (event.pointerId !== self.properties.activePointerId) {
+                    return;
+                }
                 self.properties.isClicked = false;
-                window.removeEventListener('mousemove', onPointerMove);
-                window.removeEventListener('touchmove', onPointerMove);
+                self.properties.activePointerId = null;
+                setCursor(self.canvas, self.settings.cursorHoverName);
+                try {
+                    self.canvas.releasePointerCapture(event.pointerId);
+                } catch (e) {
+                    /* noop */
+                }
             }
+
+            this.canvas.addEventListener('pointerup', endPointer, { signal: this.signal });
+            this.canvas.addEventListener('pointercancel', endPointer, {
+                signal: this.signal
+            });
+            return;
         }
 
         function onPointerMove(moveEvent) {
@@ -545,11 +635,14 @@
             self.properties.hasBeenDragged = true;
         }
 
+        function onPointerUp() {
+            self.properties.isClicked = false;
+            window.removeEventListener('mousemove', onPointerMove);
+            window.removeEventListener('touchmove', onPointerMove);
+        }
+
         function onPointerDown(e) {
             if (!self.properties.readyToRotate) {
-                return;
-            }
-            if (e.type === 'touchstart' && e.touches && e.touches.length > 1) {
                 return;
             }
             e.preventDefault();
@@ -568,19 +661,19 @@
         window.addEventListener('mouseup', onPointerUp, { signal: this.signal });
         window.addEventListener('touchend', onPointerUp, { signal: this.signal });
         window.addEventListener('touchcancel', onPointerUp, { signal: this.signal });
-        this.canvas.addEventListener(
-            'mouseup',
-            function () {
-                setCursor(self.canvas, self.settings.cursorHoverName);
-            },
-            { signal: this.signal }
-        );
     };
 
     Rotata.prototype.destroy = function () {
         if (this.animationId) {
             clearInterval(this.animationId);
         }
+        for (var i = 0; i < this.frames.length; i++) {
+            var frame = this.frames[i];
+            if (frame && typeof frame.close === 'function') {
+                frame.close();
+            }
+        }
+        this.frames = [];
         this.abort.abort();
         instances.delete(this.root);
     };
@@ -592,27 +685,16 @@
         if (instances.has(element)) {
             return instances.get(element);
         }
+        if (!element.querySelector('.canvas') || !options.imagePaths.length) {
+            return null;
+        }
         var instance = new Rotata(element, options);
         instances.set(element, instance);
         return instance;
     }
 
-    function initAll(selector) {
-        var nodes = document.querySelectorAll(selector || '[data-rotata]');
-        var created = [];
-        for (var i = 0; i < nodes.length; i++) {
-            var node = nodes[i];
-            var paths = node.getAttribute('data-rotata-images');
-            if (!paths) {
-                continue;
-            }
-            created.push(create(node, { imagePaths: JSON.parse(paths) }));
-        }
-        return created;
-    }
-
     global.Rotata = {
         create: create,
-        initAll: initAll
+        createConcurrencyPool: createConcurrencyPool
     };
 })(typeof window !== 'undefined' ? window : this);
