@@ -91,8 +91,13 @@
         this.orientationTimer = null;
         this.abort = new AbortController();
         this.signal = this.abort.signal;
-        this.currentImage = 0;
-        this.previousImage = 0;
+        this.angle = 0;
+        this.velocity = 0;
+        this.isDragging = false;
+        this.rafId = null;
+        this.lastTick = 0;
+        this.pixelsPerFrame = 12;
+        this.autoplayStep = 0.04;
 
         var defaults = {
             sensitivity: 0.1,
@@ -101,6 +106,9 @@
             images: 36,
             autoplay: false,
             playSpeed: 420,
+            friction: 0.88,
+            frameBlend: true,
+            maxSpinVelocity: 6,
             requireClickToLoad: false,
             prefetchCount: 0,
             loadConcurrency: null,
@@ -124,6 +132,8 @@
         this.settings = extend({}, defaults, dataSettings, settings);
         this.settings.loadConcurrency =
             this.settings.loadConcurrency || getLoadConcurrency();
+        this.pixelsPerFrame = Math.max(4, Number(this.settings.sensitivity) || 8);
+        this.autoplayStep = 1000 / Math.max(120, this.settings.playSpeed) / 60;
 
         this.properties = {
             isLoaded: false,
@@ -138,6 +148,8 @@
             activePointerId: null
         };
 
+        this._onTick = this.tick.bind(this);
+
         this.init();
         this.activate();
 
@@ -151,32 +163,6 @@
             this.beginLoad();
         }
     }
-
-    Rotata.prototype.inertiaPoint = function () {
-        var dx = 0;
-        var framesToJump = 1;
-        var maxFrames = 3;
-        var a = 1.3;
-        var b = 0.075;
-        var c = 2.7;
-
-        return {
-            update: function (input, ref) {
-                dx = input - ref;
-                if (Math.abs(dx) > 0) {
-                    framesToJump = Math.min(
-                        c * (a - Math.pow(a, -Math.abs(dx) * b)),
-                        maxFrames
-                    );
-                    ref += dx;
-                }
-                return {
-                    posX: Number(ref.toFixed(2)),
-                    framesToJump: Number(framesToJump.toFixed())
-                };
-            }
-        };
-    };
 
     Rotata.prototype.getPointerX = function (event) {
         if (typeof event.clientX === 'number') {
@@ -293,29 +279,151 @@
         }
     };
 
-    Rotata.prototype.drawFrame = function (index) {
-        if (!this.ctx || !this.frames.length) {
+    Rotata.prototype.normalizeAngle = function () {
+        var count = this.frames.length;
+        if (!count) {
             return;
         }
-        var frame = this.frames[index];
-        if (!frame) {
+        while (this.angle < 0) {
+            this.angle += count;
+        }
+        while (this.angle >= count) {
+            this.angle -= count;
+        }
+    };
+
+    Rotata.prototype.getFrameLayout = function (frame, cw, ch) {
+        var iw = frame.width || frame.naturalWidth;
+        var ih = frame.height || frame.naturalHeight;
+        if (!iw || !ih) {
+            return null;
+        }
+        var scale = Math.min(cw / iw, ch / ih);
+        var dw = iw * scale;
+        var dh = ih * scale;
+        return {
+            dx: (cw - dw) / 2,
+            dy: (ch - dh) / 2,
+            dw: dw,
+            dh: dh
+        };
+    };
+
+    Rotata.prototype.paintDrawable = function (frame, layout) {
+        this.ctx.drawImage(frame, layout.dx, layout.dy, layout.dw, layout.dh);
+    };
+
+    Rotata.prototype.drawAngle = function (angle) {
+        if (!this.ctx || !this.frames.length) {
             return;
         }
         this.syncCanvasSize();
         var cw = this.canvas.width;
         var ch = this.canvas.height;
-        var iw = frame.width || frame.naturalWidth;
-        var ih = frame.height || frame.naturalHeight;
-        if (!iw || !ih) {
+        var count = this.frames.length;
+        var wrapped = angle;
+        while (wrapped < 0) {
+            wrapped += count;
+        }
+        while (wrapped >= count) {
+            wrapped -= count;
+        }
+        var base = Math.floor(wrapped);
+        var next = (base + 1) % count;
+        var mix = wrapped - base;
+        var baseFrame = this.frames[base];
+        var nextFrame = this.frames[next];
+        if (!baseFrame) {
             return;
         }
-        var scale = Math.min(cw / iw, ch / ih);
-        var dw = iw * scale;
-        var dh = ih * scale;
-        var dx = (cw - dw) / 2;
-        var dy = (ch - dh) / 2;
+        var baseLayout = this.getFrameLayout(baseFrame, cw, ch);
+        if (!baseLayout) {
+            return;
+        }
         this.ctx.clearRect(0, 0, cw, ch);
-        this.ctx.drawImage(frame, dx, dy, dw, dh);
+        this.paintDrawable(baseFrame, baseLayout);
+        if (this.settings.frameBlend && mix > 0.02 && nextFrame) {
+            var nextLayout = this.getFrameLayout(nextFrame, cw, ch);
+            if (nextLayout) {
+                this.ctx.globalAlpha = mix;
+                this.paintDrawable(nextFrame, nextLayout);
+                this.ctx.globalAlpha = 1;
+            }
+        }
+    };
+
+    Rotata.prototype.clampVelocity = function (value) {
+        var max = this.settings.maxSpinVelocity;
+        if (value > max) {
+            return max;
+        }
+        if (value < -max) {
+            return -max;
+        }
+        return value;
+    };
+
+    Rotata.prototype.tick = function (timestamp) {
+        if (!this.properties.readyToRotate) {
+            this.rafId = null;
+            return;
+        }
+        if (!this.lastTick) {
+            this.lastTick = timestamp;
+        }
+        var dt = Math.min(32, timestamp - this.lastTick) / 16.67;
+        this.lastTick = timestamp;
+
+        if (!this.isDragging) {
+            this.velocity *= this.settings.friction;
+            if (Math.abs(this.velocity) < 0.02) {
+                this.velocity = 0;
+            }
+        }
+
+        if (this.properties.isPlaying) {
+            this.angle += this.autoplayStep * dt;
+        } else {
+            this.angle += this.velocity * dt;
+        }
+
+        this.normalizeAngle();
+        this.drawAngle(this.angle);
+
+        var shouldContinue =
+            this.isDragging ||
+            Math.abs(this.velocity) > 0.02 ||
+            this.properties.isPlaying;
+
+        if (shouldContinue) {
+            this.rafId = global.requestAnimationFrame(this._onTick);
+        } else {
+            this.rafId = null;
+            this.lastTick = 0;
+        }
+    };
+
+    Rotata.prototype.ensureRenderLoop = function () {
+        if (this.rafId !== null) {
+            return;
+        }
+        this.rafId = global.requestAnimationFrame(this._onTick);
+    };
+
+    Rotata.prototype.stopRenderLoop = function () {
+        if (this.rafId !== null) {
+            global.cancelAnimationFrame(this.rafId);
+            this.rafId = null;
+            this.lastTick = 0;
+        }
+    };
+
+    Rotata.prototype.applyDragDelta = function (deltaX) {
+        var deltaAngle = -deltaX / this.pixelsPerFrame;
+        this.angle += deltaAngle;
+        this.velocity = this.clampVelocity(this.velocity * 0.35 + deltaAngle * 0.65);
+        this.normalizeAngle();
+        this.ensureRenderLoop();
     };
 
     Rotata.prototype.onAllImagesReady = function () {
@@ -325,11 +433,11 @@
         removeClass(this.root, 'rotata--loading');
         addClass(this.root, 'rotata--ready');
         this.setStatus('ready');
-        this.currentImage = 0;
-        this.previousImage = 0;
+        this.angle = 0;
+        this.velocity = 0;
         hide(this.toggler);
         this.bindOrientation();
-        this.drawFrame(0);
+        this.drawAngle(0);
         this.attachListeners();
         if (typeof this.settings.onReady === 'function') {
             this.settings.onReady(this.root);
@@ -474,7 +582,7 @@
         removeClass(this.root, 'rotata--landscape');
         removeClass(this.root, 'rotata--portrait');
         addClass(this.root, landscape ? 'rotata--landscape' : 'rotata--portrait');
-        this.drawFrame(this.currentImage);
+        this.drawAngle(this.angle);
     };
 
     Rotata.prototype.bindOrientation = function () {
@@ -502,38 +610,37 @@
         );
     };
 
-    Rotata.prototype.updateFrame = function (direction, speed) {
-        if (!this.properties.readyToRotate || !this.frames.length) {
-            return;
-        }
-        if (direction === 'prev') {
-            this.currentImage += speed;
-            if (this.currentImage >= this.frames.length) {
-                this.currentImage = 0;
-            }
-        } else if (direction === 'next') {
-            this.currentImage -= speed;
-            if (this.currentImage < 0) {
-                this.currentImage = this.frames.length - 1;
-            }
-        } else {
-            return;
-        }
-        this.drawFrame(this.currentImage);
-        this.previousImage = this.currentImage;
-    };
-
     Rotata.prototype.autoplay = function () {
-        var self = this;
         this.properties.isPlaying = true;
-        this.animationId = window.setInterval(function () {
-            self.updateFrame('next', 1);
-        }, this.settings.playSpeed);
+        this.ensureRenderLoop();
     };
 
     Rotata.prototype.attachListeners = function () {
         var self = this;
-        var mouseTracker = this.inertiaPoint();
+
+        function noteFirstDrag() {
+            if (
+                !self.properties.hasBeenDragged &&
+                typeof self.settings.onFirstDrag === 'function'
+            ) {
+                self.settings.onFirstDrag(self.root);
+            }
+            self.properties.hasBeenDragged = true;
+        }
+
+        function handleDragMove(xPosition) {
+            if (self.properties.currentPositionX === null) {
+                self.properties.currentPositionX = xPosition;
+                return;
+            }
+            var deltaX = xPosition - self.properties.currentPositionX;
+            if (Math.abs(deltaX) < 0.5) {
+                return;
+            }
+            noteFirstDrag();
+            self.applyDragDelta(deltaX);
+            self.properties.currentPositionX = xPosition;
+        }
 
         if (global.PointerEvent) {
             this.canvas.addEventListener(
@@ -543,11 +650,14 @@
                         return;
                     }
                     event.preventDefault();
+                    self.properties.isPlaying = false;
                     self.properties.activePointerId = event.pointerId;
+                    self.isDragging = true;
                     self.canvas.setPointerCapture(event.pointerId);
                     setCursor(self.canvas, self.settings.cursorActiveName);
                     self.properties.currentPositionX = self.getPointerX(event);
                     self.properties.isClicked = true;
+                    self.ensureRenderLoop();
                 },
                 { signal: this.signal }
             );
@@ -562,30 +672,7 @@
                     ) {
                         return;
                     }
-                    if (
-                        !self.properties.hasBeenDragged &&
-                        typeof self.settings.onFirstDrag === 'function'
-                    ) {
-                        self.settings.onFirstDrag(self.root);
-                    }
-                    var xPosition = self.getPointerX(event);
-                    var newPos = mouseTracker.update(
-                        xPosition,
-                        self.properties.currentPositionX
-                    );
-                    var delta = Math.abs(self.properties.currentPositionX - xPosition);
-                    if (delta >= self.settings.sensitivity) {
-                        if (
-                            self.properties.currentPositionX - xPosition >=
-                            self.settings.sensitivity
-                        ) {
-                            self.updateFrame('prev', newPos.framesToJump);
-                        } else {
-                            self.updateFrame('next', newPos.framesToJump);
-                        }
-                        self.properties.currentPositionX = xPosition;
-                    }
-                    self.properties.hasBeenDragged = true;
+                    handleDragMove(self.getPointerX(event));
                 },
                 { signal: this.signal }
             );
@@ -595,8 +682,11 @@
                     return;
                 }
                 self.properties.isClicked = false;
+                self.isDragging = false;
                 self.properties.activePointerId = null;
+                self.properties.currentPositionX = null;
                 setCursor(self.canvas, self.settings.cursorHoverName);
+                self.ensureRenderLoop();
                 try {
                     self.canvas.releasePointerCapture(event.pointerId);
                 } catch (e) {
@@ -615,28 +705,14 @@
             if (!self.properties.isClicked || !self.properties.readyToRotate) {
                 return;
             }
-            if (
-                !self.properties.hasBeenDragged &&
-                typeof self.settings.onFirstDrag === 'function'
-            ) {
-                self.settings.onFirstDrag(self.root);
-            }
-            var xPosition = self.getPointerX(moveEvent);
-            var newPos = mouseTracker.update(xPosition, self.properties.currentPositionX);
-            var delta = Math.abs(self.properties.currentPositionX - xPosition);
-            if (delta >= self.settings.sensitivity) {
-                if (self.properties.currentPositionX - xPosition >= self.settings.sensitivity) {
-                    self.updateFrame('prev', newPos.framesToJump);
-                } else {
-                    self.updateFrame('next', newPos.framesToJump);
-                }
-                self.properties.currentPositionX = xPosition;
-            }
-            self.properties.hasBeenDragged = true;
+            handleDragMove(self.getPointerX(moveEvent));
         }
 
         function onPointerUp() {
             self.properties.isClicked = false;
+            self.isDragging = false;
+            self.properties.currentPositionX = null;
+            self.ensureRenderLoop();
             window.removeEventListener('mousemove', onPointerMove);
             window.removeEventListener('touchmove', onPointerMove);
         }
@@ -646,9 +722,12 @@
                 return;
             }
             e.preventDefault();
+            self.properties.isPlaying = false;
+            self.isDragging = true;
             setCursor(self.canvas, self.settings.cursorActiveName);
             self.properties.currentPositionX = self.getPointerX(e);
             self.properties.isClicked = true;
+            self.ensureRenderLoop();
             window.addEventListener('mousemove', onPointerMove);
             window.addEventListener('touchmove', onPointerMove, { passive: false });
         }
@@ -664,6 +743,7 @@
     };
 
     Rotata.prototype.destroy = function () {
+        this.stopRenderLoop();
         if (this.animationId) {
             clearInterval(this.animationId);
         }
