@@ -98,6 +98,7 @@
         this.lastTick = 0;
         this.pixelsPerFrame = 12;
         this.autoplayStep = 0.04;
+        this.displayFrameIndex = -1;
 
         var defaults = {
             sensitivity: 0.1,
@@ -107,7 +108,6 @@
             autoplay: false,
             playSpeed: 420,
             friction: 0.88,
-            frameBlend: true,
             maxSpinVelocity: 6,
             requireClickToLoad: false,
             prefetchCount: 0,
@@ -313,14 +313,11 @@
         this.ctx.drawImage(frame, layout.dx, layout.dy, layout.dw, layout.dh);
     };
 
-    Rotata.prototype.drawAngle = function (angle) {
-        if (!this.ctx || !this.frames.length) {
-            return;
-        }
-        this.syncCanvasSize();
-        var cw = this.canvas.width;
-        var ch = this.canvas.height;
+    Rotata.prototype.frameIndexFromAngle = function (angle) {
         var count = this.frames.length;
+        if (!count) {
+            return 0;
+        }
         var wrapped = angle;
         while (wrapped < 0) {
             wrapped += count;
@@ -328,28 +325,31 @@
         while (wrapped >= count) {
             wrapped -= count;
         }
-        var base = Math.floor(wrapped);
-        var next = (base + 1) % count;
-        var mix = wrapped - base;
-        var baseFrame = this.frames[base];
-        var nextFrame = this.frames[next];
-        if (!baseFrame) {
+        return Math.floor(wrapped + 0.5) % count;
+    };
+
+    Rotata.prototype.drawAngle = function (angle, force) {
+        if (!this.ctx || !this.frames.length) {
             return;
         }
-        var baseLayout = this.getFrameLayout(baseFrame, cw, ch);
-        if (!baseLayout) {
+        var index = this.frameIndexFromAngle(angle);
+        if (!force && index === this.displayFrameIndex) {
+            return;
+        }
+        this.displayFrameIndex = index;
+        var frame = this.frames[index];
+        if (!frame) {
+            return;
+        }
+        this.syncCanvasSize();
+        var cw = this.canvas.width;
+        var ch = this.canvas.height;
+        var layout = this.getFrameLayout(frame, cw, ch);
+        if (!layout) {
             return;
         }
         this.ctx.clearRect(0, 0, cw, ch);
-        this.paintDrawable(baseFrame, baseLayout);
-        if (this.settings.frameBlend && mix > 0.02 && nextFrame) {
-            var nextLayout = this.getFrameLayout(nextFrame, cw, ch);
-            if (nextLayout) {
-                this.ctx.globalAlpha = mix;
-                this.paintDrawable(nextFrame, nextLayout);
-                this.ctx.globalAlpha = 1;
-            }
-        }
+        this.paintDrawable(frame, layout);
     };
 
     Rotata.prototype.clampVelocity = function (value) {
@@ -420,10 +420,16 @@
 
     Rotata.prototype.applyDragDelta = function (deltaX) {
         var deltaAngle = -deltaX / this.pixelsPerFrame;
+        var maxStep = 3;
+        if (deltaAngle > maxStep) {
+            deltaAngle = maxStep;
+        } else if (deltaAngle < -maxStep) {
+            deltaAngle = -maxStep;
+        }
         this.angle += deltaAngle;
-        this.velocity = this.clampVelocity(this.velocity * 0.35 + deltaAngle * 0.65);
         this.normalizeAngle();
-        this.ensureRenderLoop();
+        this.drawAngle(this.angle);
+        this.lastDragDeltaAngle = deltaAngle;
     };
 
     Rotata.prototype.onAllImagesReady = function () {
@@ -435,9 +441,10 @@
         this.setStatus('ready');
         this.angle = 0;
         this.velocity = 0;
+        this.displayFrameIndex = -1;
         hide(this.toggler);
         this.bindOrientation();
-        this.drawAngle(0);
+        this.drawAngle(0, true);
         this.attachListeners();
         if (typeof this.settings.onReady === 'function') {
             this.settings.onReady(this.root);
@@ -582,7 +589,8 @@
         removeClass(this.root, 'rotata--landscape');
         removeClass(this.root, 'rotata--portrait');
         addClass(this.root, landscape ? 'rotata--landscape' : 'rotata--portrait');
-        this.drawAngle(this.angle);
+        this.displayFrameIndex = -1;
+        this.drawAngle(this.angle, true);
     };
 
     Rotata.prototype.bindOrientation = function () {
@@ -657,7 +665,8 @@
                     setCursor(self.canvas, self.settings.cursorActiveName);
                     self.properties.currentPositionX = self.getPointerX(event);
                     self.properties.isClicked = true;
-                    self.ensureRenderLoop();
+                    self.velocity = 0;
+                    self.lastDragDeltaAngle = 0;
                 },
                 { signal: this.signal }
             );
@@ -686,7 +695,10 @@
                 self.properties.activePointerId = null;
                 self.properties.currentPositionX = null;
                 setCursor(self.canvas, self.settings.cursorHoverName);
-                self.ensureRenderLoop();
+                self.velocity = self.clampVelocity(self.lastDragDeltaAngle || 0);
+                if (Math.abs(self.velocity) > 0.02) {
+                    self.ensureRenderLoop();
+                }
                 try {
                     self.canvas.releasePointerCapture(event.pointerId);
                 } catch (e) {
@@ -712,7 +724,10 @@
             self.properties.isClicked = false;
             self.isDragging = false;
             self.properties.currentPositionX = null;
-            self.ensureRenderLoop();
+            self.velocity = self.clampVelocity(self.lastDragDeltaAngle || 0);
+            if (Math.abs(self.velocity) > 0.02) {
+                self.ensureRenderLoop();
+            }
             window.removeEventListener('mousemove', onPointerMove);
             window.removeEventListener('touchmove', onPointerMove);
         }
@@ -724,10 +739,11 @@
             e.preventDefault();
             self.properties.isPlaying = false;
             self.isDragging = true;
+            self.velocity = 0;
+            self.lastDragDeltaAngle = 0;
             setCursor(self.canvas, self.settings.cursorActiveName);
             self.properties.currentPositionX = self.getPointerX(e);
             self.properties.isClicked = true;
-            self.ensureRenderLoop();
             window.addEventListener('mousemove', onPointerMove);
             window.addEventListener('touchmove', onPointerMove, { passive: false });
         }
