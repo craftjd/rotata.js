@@ -80,12 +80,12 @@
 
     function Rotata(root, settings) {
         this.root = root;
-        this.canvas = qs(root, '.canvas');
-        this.toggler = qs(root, '.rotata-toggler');
-        this.imageContainer = qs(root, '.rotataImages');
+        this.canvas = qs(root, '.rotata__canvas');
+        this.toggler = qs(root, '.rotata__toggler');
+        this.imageContainer = qs(root, '.rotata__images');
         this.frames = [];
         this.ctx = this.canvas && this.canvas.getContext
-            ? this.canvas.getContext('2d', { alpha: false })
+            ? this.canvas.getContext('2d', { alpha: true })
             : null;
         this.animationId = null;
         this.orientationTimer = null;
@@ -196,9 +196,13 @@
             this.settings.onLoadProgress(percent, loaded, total);
             return;
         }
-        var progress = document.getElementById('progressElement');
+        var progress =
+            this.root.querySelector('.rotata__progress') ||
+            document.getElementById('rotata-progress');
         if (progress) {
-            var bar = progress.querySelector('.bar') || progress.firstElementChild;
+            var bar =
+                progress.querySelector('.rotata__progress-bar') ||
+                progress.firstElementChild;
             if (bar) {
                 bar.style.width = percent + '%';
             }
@@ -781,7 +785,7 @@
         if (instances.has(element)) {
             return instances.get(element);
         }
-        if (!element.querySelector('.canvas') || !options.imagePaths.length) {
+        if (!element.querySelector('.rotata__canvas') || !options.imagePaths.length) {
             return null;
         }
         var instance = new Rotata(element, options);
