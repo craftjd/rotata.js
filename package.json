@@ -1,0 +1,15 @@
+{
+  "name": "rotata-monorepo",
+  "private": true,
+  "version": "0.2.0",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build -w rotata",
+    "typecheck": "npm run typecheck -w rotata"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2"
+  },
+  "engines": { "node": ">=18" }
+}
