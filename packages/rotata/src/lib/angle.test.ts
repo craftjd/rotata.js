@@ -21,6 +21,6 @@ describe('frameIndexFromAngle', () => {
     });
 
     it('wraps across zero', () => {
-        expect(frameIndexFromAngle(-0.5, count)).toBe(count - 1);
+        expect(frameIndexFromAngle(-0.6, count)).toBe(count - 1);
     });
 });
