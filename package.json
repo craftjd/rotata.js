@@ -5,7 +5,8 @@
   "workspaces": ["packages/*"],
   "scripts": {
     "build": "npm run build -w rotata",
-    "typecheck": "npm run typecheck -w rotata"
+    "typecheck": "npm run typecheck -w rotata",
+    "test": "npm run test -w rotata"
   },
   "devDependencies": {
     "tsup": "^8.3.5",
