@@ -6,9 +6,7 @@
     <title>rotata.js demo</title>
     <link rel="stylesheet" href="css/reset.css">
     <link rel="stylesheet" href="css/demo.css">
-    <link rel="preload" href="assets/images/Karie_360_01.jpg" as="image">
-    <link rel="prefetch" href="assets/images/Karie_360_02.jpg" as="image">
-    <link rel="prefetch" href="assets/images/Karie_360_03.jpg" as="image">
+    <link rel="preload" href="/images/Karie_360_01.jpg" as="image">
 </head>
 <body>
     <noscript>
@@ -36,7 +34,7 @@
                 <img
                     class="rotata__poster"
                     decoding="async"
-                    src="assets/images/Karie_360_01.jpg"
+                    src="/images/Karie_360_01.jpg"
                     alt="Product 360 view preview"
                 >
                 <div class="rotata__images"></div>
@@ -55,7 +53,6 @@
                     </div>
                     <p class="rotata__loading-label" hidden>Loading…</p>
                     <div
-                        id="rotata-progress"
                         class="rotata__progress"
                         role="progressbar"
                         aria-valuemin="0"
@@ -69,62 +66,6 @@
         </div>
     </main>
 
-    <script src="js/rotata.js"></script>
-    <script>
-        (function () {
-            function supportsRotata() {
-                return !!(
-                    window.Rotata &&
-                    document.querySelector &&
-                    window.JSON &&
-                    typeof document.addEventListener === 'function' &&
-                    'classList' in document.documentElement &&
-                    typeof WeakMap === 'function'
-                );
-            }
-
-            if (!supportsRotata()) {
-                document.getElementById('rotata').hidden = true;
-                document.getElementById('rotata-unsupported').hidden = false;
-                return;
-            }
-
-            var frameCount = 72;
-            var pad = function (n) {
-                return n < 10 ? '0' + n : String(n);
-            };
-            var imagePaths = [];
-            for (var i = 1; i <= frameCount; i++) {
-                imagePaths.push('assets/images/Karie_360_' + pad(i) + '.jpg');
-            }
-
-            var root = document.getElementById('rotata');
-            var progress = root.querySelector('.rotata__progress');
-            var beforeInit = root.querySelector('.rotata__enable');
-            var loadingLabel = root.querySelector('.rotata__loading-label');
-
-            Rotata.create(root, {
-                imagePaths: imagePaths,
-                onLoadProgress: function (percent) {
-                    beforeInit.style.display = 'none';
-                    loadingLabel.hidden = false;
-                    progress.style.opacity = '1';
-                    progress.style.display = 'block';
-                    progress.setAttribute('aria-valuenow', String(percent));
-                },
-                onReady: function (el) {
-                    loadingLabel.hidden = true;
-                    progress.style.opacity = '0';
-                    progress.style.display = 'none';
-                    el.querySelector('.rotata__poster').style.visibility = 'hidden';
-                    el.querySelector('.rotata__canvas').setAttribute('aria-hidden', 'false');
-                },
-                onFirstDrag: function (el) {
-                    el.querySelector('.rotata__hint').style.opacity = '1';
-                    el.querySelector('.rotata__enable').style.display = 'none';
-                }
-            });
-        })();
-    </script>
+    <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
