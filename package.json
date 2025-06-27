@@ -15,7 +15,8 @@
     "dev:demo": "npm run dev -w demo",
     "dev:react-demo": "npm run dev -w react-demo",
     "test": "npm run test -w rotata",
-    "typecheck": "npm run typecheck -w rotata && npm run typecheck -w @rotata/react"
+    "typecheck": "npm run typecheck -w rotata && npm run typecheck -w @rotata/react",
+    "ci": "npm run typecheck && npm run test && npm run build"
   },
   "devDependencies": {
     "tsup": "^8.3.5",
