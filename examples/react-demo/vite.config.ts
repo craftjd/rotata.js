@@ -7,7 +7,7 @@ const dir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
     plugins: [react()],
-    publicDir: path.resolve(dir, '../../demo/assets'),
+    publicDir: path.resolve(dir, 'public'),
     resolve: {
         alias: {
             rotata: path.resolve(dir, '../../packages/rotata/src/index.ts'),
@@ -15,7 +15,7 @@ export default defineConfig({
         }
     },
     server: {
-        port: 5174,
+        port: 5173,
         open: true
     },
     build: {
