@@ -15,7 +15,7 @@ export function DemoPage() {
                 <p className="demo__lead">Drag horizontally to spin the 360° product view.</p>
             </header>
 
-            <div className="demo__viewer">
+            <section className="demo__stage" aria-label="Product viewer">
                 {!capable ? (
                     <p className="demo__fallback">
                         Your browser is too old for this demo. You can still view the product photo below.
@@ -25,6 +25,7 @@ export function DemoPage() {
                 {capable ? (
                     <Rotata
                         id="rotata"
+                        className="demo__rotata"
                         imagePaths={imagePaths}
                         images={FRAME_COUNT}
                         sensitivity={8}
@@ -34,9 +35,9 @@ export function DemoPage() {
                         posterAlt="Product 360 view preview"
                     />
                 ) : (
-                    <img src={POSTER} alt="Product 360 view preview" />
+                    <img className="demo__fallback-image" src={POSTER} alt="Product 360 view preview" />
                 )}
-            </div>
+            </section>
         </main>
     );
 }
