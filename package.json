@@ -5,12 +5,12 @@
   "description": "rotata.js — 360° viewer monorepo",
   "workspaces": [
     "packages/*",
-    "examples/react-demo"
+    "demo"
   ],
   "scripts": {
     "build": "npm run build -w rotata && npm run build -w @rotata/react",
-    "build:demo": "npm run build -w rotata && npm run build -w @rotata/react && npm run build -w react-demo",
-    "dev:demo": "npm run dev -w react-demo",
+    "build:demo": "npm run build -w rotata && npm run build -w @rotata/react && npm run build -w demo",
+    "dev:demo": "npm run dev -w demo",
     "test": "npm run test -w rotata",
     "typecheck": "npm run typecheck -w rotata && npm run typecheck -w @rotata/react",
     "ci": "npm run typecheck && npm run test && npm run build"

@@ -10,8 +10,8 @@ export default defineConfig({
     publicDir: path.resolve(dir, 'public'),
     resolve: {
         alias: {
-            rotata: path.resolve(dir, '../../packages/rotata/src/index.ts'),
-            '@rotata/react': path.resolve(dir, '../../packages/react/src/index.ts')
+            rotata: path.resolve(dir, '../packages/rotata/src/index.ts'),
+            '@rotata/react': path.resolve(dir, '../packages/react/src/index.ts')
         }
     },
     server: {
