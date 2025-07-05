@@ -22,11 +22,6 @@ export function RotataMarkup({
         ? undefined
         : { visibility: 'hidden' };
 
-    const progressStyle: CSSProperties = {
-        opacity: chrome.progressVisible ? 1 : 0,
-        display: chrome.progressVisible ? 'block' : 'none'
-    };
-
     const hintStyle: CSSProperties = {
         opacity: chrome.hintOpacity
     };
@@ -62,23 +57,24 @@ export function RotataMarkup({
                         <RotataHintIcon />
                     </div>
                     <div className="rotata__enable" style={enableStyle}>
-                        <p className="rotata__enable-label">Click to enable</p>
+                        <span className="rotata__enable-pill">Click to enable</span>
                     </div>
-                    <p className="rotata__loading-label" hidden={!chrome.loadingLabelVisible}>
-                        Loading…
-                    </p>
-                    <div
-                        className="rotata__progress"
-                        role="progressbar"
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={chrome.progressPercent}
-                        style={progressStyle}
-                    >
+                    <div className="rotata__load" hidden={!chrome.loadingLabelVisible} aria-busy="true">
+                        <p className="rotata__load-value" aria-live="polite">
+                            {chrome.progressPercent}%
+                        </p>
                         <div
-                            className="rotata__progress-bar"
-                            style={{ width: `${chrome.progressPercent}%` }}
-                        />
+                            className="rotata__progress"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={chrome.progressPercent}
+                        >
+                            <div
+                                className="rotata__progress-bar"
+                                style={{ width: `${chrome.progressPercent}%` }}
+                            />
+                        </div>
                     </div>
                 </div>
             </div>

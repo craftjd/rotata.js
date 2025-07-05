@@ -3,6 +3,9 @@
     --demo-color-gray-600: #52525b;
     --demo-color-text-muted: #71717a;
     --demo-surface: #ffffff;
+    --rotata-glass: rgba(255, 255, 255, 0.72);
+    --rotata-glass-border: rgba(255, 255, 255, 0.9);
+    --rotata-shadow: 0 12px 40px rgba(9, 9, 11, 0.08);
 }
 
 body {
@@ -202,36 +205,69 @@ body {
     transition: opacity 300ms ease;
 }
 
-.rotata__enable-label {
-    margin: 0;
-    font-size: 14px;
-    text-align: center;
-    color: var(--demo-color-gray-600);
+.rotata__enable-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1.125rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #18181b;
+    background: var(--rotata-glass);
+    border: 1px solid var(--rotata-glass-border);
+    border-radius: 999px;
+    box-shadow: var(--rotata-shadow);
+    backdrop-filter: blur(12px);
 }
 
-.rotata__loading-label {
-    margin: 0;
-    font-size: 14px;
-    color: var(--demo-color-gray-600);
+.rotata__load {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 8.5rem;
+    padding: 0.75rem 1.25rem 0.875rem;
+    background: var(--rotata-glass);
+    border: 1px solid var(--rotata-glass-border);
+    border-radius: 1rem;
+    box-shadow: var(--rotata-shadow);
+    backdrop-filter: blur(14px);
 }
 
-.rotata__progress {
-    margin: 8px auto;
-    padding: 0;
-    width: 100px;
-    height: 4px;
-    overflow: hidden;
-    background: var(--demo-color-gray-200);
-    border-radius: 3px;
-    opacity: 0;
+.rotata__load[hidden] {
     display: none;
 }
 
+.rotata__load-value {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    color: #18181b;
+}
+
+.rotata__progress {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 4px;
+    overflow: hidden;
+    background: rgba(9, 9, 11, 0.08);
+    border-radius: 999px;
+}
+
+.rotata--loading .rotata__progress {
+    display: block;
+}
+
 .rotata__progress-bar {
-    position: relative;
-    float: left;
-    min-width: 1%;
+    display: block;
+    min-width: 2%;
     height: 100%;
     width: 0;
-    background: var(--demo-color-gray-600);
+    border-radius: inherit;
+    background: linear-gradient(90deg, #3f3f46, #18181b);
+    transition: width 120ms ease-out;
 }
