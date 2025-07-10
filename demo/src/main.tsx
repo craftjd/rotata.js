@@ -4,6 +4,7 @@ import { DemoPage } from './DemoPage.js';
 import '../css/reset.css';
 import '../css/demo.css';
 import '../css/product.css';
+import '../css/focus.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {

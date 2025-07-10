@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { Rotata, supportsRotata } from '@rotata/react';
 import { buildImagePaths } from './buildImagePaths.js';
 
@@ -7,9 +8,18 @@ const imagePaths = buildImagePaths(FRAME_COUNT);
 
 export function DemoPage() {
     const capable = supportsRotata();
+    const [viewerEngaged, setViewerEngaged] = useState(false);
+
+    const engageViewer = useCallback(() => {
+        setViewerEngaged(true);
+    }, []);
+
+    const mainClass = ['demo', 'product-page', viewerEngaged ? 'demo--viewer-engaged' : '']
+        .filter(Boolean)
+        .join(' ');
 
     return (
-        <main className="demo product-page">
+        <main className={mainClass}>
             <header className="store-nav demo__deemphasize">
                 <span className="store-nav__brand">Kaire Studio</span>
                 <nav className="store-nav__links" aria-label="Store">
@@ -45,6 +55,8 @@ export function DemoPage() {
                             prefetchCount={12}
                             posterSrc={POSTER}
                             posterAlt="Kaire slip dress — front preview"
+                            onLoadProgress={engageViewer}
+                            onFirstDrag={engageViewer}
                         />
                     ) : (
                         <img
