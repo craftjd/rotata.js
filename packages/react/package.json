@@ -13,7 +13,9 @@
       "require": "./dist/index.cjs"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
@@ -34,9 +36,9 @@
     "@testing-library/user-event": "^14.5.2",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
-    "happy-dom": "^15.11.7",
+    "happy-dom": "^21.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "vitest": "^2.1.8"
+    "vitest": "^5.1.2"
   }
 }
