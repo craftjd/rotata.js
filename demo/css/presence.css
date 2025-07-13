@@ -1,0 +1,35 @@
+/* 2029-style focus: calm typographic recession, no blur/grayscale cards */
+
+.launch__secondary {
+    transition:
+        opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+        color 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demo--exploring .launch__secondary {
+    opacity: 0.82;
+    color: color-mix(in oklab, var(--launch-muted) 88%, var(--launch-ink));
+}
+
+.demo--exploring .launch-header__cta,
+.demo--exploring .launch-btn {
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.demo--exploring .launch-hero__device {
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--launch-accent) 35%, transparent),
+        0 24px 48px color-mix(in oklab, var(--launch-accent-deep) 12%, transparent);
+}
+
+.demo--exploring .launch-hero__device-caption {
+    color: var(--launch-accent-deep);
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .launch__secondary,
+    .launch-hero__device {
+        transition: none;
+    }
+}

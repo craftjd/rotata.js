@@ -1,17 +1,16 @@
 :root {
-    --demo-color-gray-200: #e4e4e7;
-    --demo-color-gray-600: #52525b;
-    --demo-color-text-muted: #71717a;
-    --demo-surface: #ffffff;
-    --rotata-glass: rgba(255, 255, 255, 0.72);
-    --rotata-glass-border: rgba(255, 255, 255, 0.9);
-    --rotata-shadow: 0 12px 40px rgba(9, 9, 11, 0.08);
+    --demo-color-gray-200: #d9e5e2;
+    --demo-color-gray-600: #4a6561;
+    --demo-color-text-muted: #4a6561;
+    --demo-surface: #f4f8f7;
 }
 
 body {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    color: #09090b;
+    font-size: 18px;
+    color: #0f2926;
     background: var(--demo-surface);
+    line-height: 1.5;
 }
 
 .demo {
@@ -19,7 +18,6 @@ body {
     flex-direction: column;
     min-height: 100dvh;
     min-height: 100vh;
-    padding-top: max(0.5rem, env(safe-area-inset-top));
 }
 
 .demo__rotata {
@@ -32,12 +30,12 @@ body {
 
 .demo__fallback {
     margin: 1rem 0;
-    padding: 0.75rem 1rem;
-    font-size: 0.9rem;
-    color: var(--demo-color-gray-600);
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    color: #7c2d12;
     background: #fff7ed;
     border: 1px solid #fed7aa;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
 }
 
 .demo__fallback-image {
@@ -46,14 +44,17 @@ body {
     margin: 0 auto;
     height: auto;
     display: block;
+    border-radius: 0.75rem;
 }
+
+/* Viewer flush with launch surface — no glass island */
 
 .rotata {
     position: relative;
     flex: 1;
     width: 100%;
     max-width: none;
-    min-height: 0;
+    min-height: min(48vh, 26rem);
     margin: 0;
     cursor: pointer;
     user-select: none;
@@ -65,7 +66,7 @@ body {
     position: relative;
     flex: 1;
     width: 100%;
-    min-height: 0;
+    min-height: inherit;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -77,7 +78,7 @@ body {
     max-height: 100%;
     width: auto;
     height: auto;
-    border-radius: 0.375rem;
+    border-radius: 0.5rem;
     object-fit: contain;
 }
 
@@ -133,18 +134,11 @@ body {
     pointer-events: auto;
 }
 
-.rotata--landscape .rotata__canvas {
-    width: auto;
-    height: 100%;
-    max-height: 100%;
-    inset: 0;
-    transform: none;
-}
-
+.rotata--landscape .rotata__canvas,
 .rotata--portrait .rotata__canvas {
-    width: 100%;
-    max-width: 100%;
+    width: auto;
     height: auto;
+    max-width: 100%;
     max-height: 100%;
     inset: 0;
     transform: none;
@@ -182,54 +176,60 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    padding-bottom: 1rem;
+    padding-bottom: 0.75rem;
     text-align: center;
     pointer-events: none;
 }
 
 .rotata__hint {
-    opacity: 0.35;
+    opacity: 0.45;
     color: var(--demo-color-gray-600);
 }
 
 .rotata__hint-icon {
     display: block;
-    width: 6.25rem;
+    width: 5.5rem;
     margin: 0 auto;
 }
 
 .rotata__enable {
-    transition: opacity 300ms ease;
+    transition: opacity 280ms ease;
 }
 
 .rotata__enable-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem 1.125rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: #18181b;
-    background: var(--rotata-glass);
-    border: 1px solid var(--rotata-glass-border);
-    border-radius: 999px;
-    box-shadow: var(--rotata-shadow);
-    backdrop-filter: blur(12px);
+    padding: 0.35rem 0;
+    font-size: 0;
+    font-weight: 600;
+    color: var(--launch-accent-deep, #0d6e5c);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid color-mix(in oklab, var(--launch-accent, #1d9b84) 55%, transparent);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.rotata__enable-pill::after {
+    content: var(--demo-rotata-enable, 'Lorem ipsum dolor');
+    font-size: 0.9375rem;
+    font-family: 'Flow Block', system-ui, sans-serif;
 }
 
 .rotata__load {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.625rem;
-    min-width: 8.5rem;
-    padding: 0.75rem 1.25rem 0.875rem;
-    background: var(--rotata-glass);
-    border: 1px solid var(--rotata-glass-border);
-    border-radius: 1rem;
-    box-shadow: var(--rotata-shadow);
-    backdrop-filter: blur(14px);
+    gap: 0.35rem;
+    min-width: 6rem;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
 }
 
 .rotata__load[hidden] {
@@ -238,20 +238,21 @@ body {
 
 .rotata__load-value {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    color: #18181b;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--demo-color-gray-600);
 }
 
 .rotata__progress {
     margin: 0;
     padding: 0;
-    width: 100%;
-    height: 4px;
+    width: min(12rem, 70vw);
+    height: 3px;
     overflow: hidden;
-    background: rgba(9, 9, 11, 0.08);
+    background: var(--demo-color-gray-200);
     border-radius: 999px;
 }
 
@@ -265,6 +266,6 @@ body {
     height: 100%;
     width: 0;
     border-radius: inherit;
-    background: linear-gradient(90deg, #3f3f46, #18181b);
+    background: var(--launch-accent-deep, #0d6e5c);
     transition: width 120ms ease-out;
 }

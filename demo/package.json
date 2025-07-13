@@ -9,7 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/flow-block": "^5.2.5",
     "@rotata/react": "0.2.0",
+    "lorem-ipsum": "^2.0.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "rotata": "0.2.0"
