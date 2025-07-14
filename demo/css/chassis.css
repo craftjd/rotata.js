@@ -1,0 +1,104 @@
+.demo-shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--launch-body, #f4f8f7);
+}
+
+.demo-shell__bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.65rem max(1.25rem, env(safe-area-inset-right)) 0.65rem
+        max(1.25rem, env(safe-area-inset-left));
+    background: color-mix(in oklab, #fff 88%, #1d9b84 12%);
+    border-bottom: 1px solid color-mix(in oklab, #0f2926 10%, transparent);
+    backdrop-filter: blur(8px);
+}
+
+.demo-shell__modes {
+    display: inline-flex;
+    padding: 0.2rem;
+    gap: 0.15rem;
+    background: color-mix(in oklab, #0f2926 6%, transparent);
+    border-radius: 999px;
+}
+
+.demo-shell__mode {
+    padding: 0.45rem 0.95rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #4a6561;
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.demo-shell__mode--active {
+    color: #0f2926;
+    background: #fff;
+    box-shadow: 0 1px 2px color-mix(in oklab, #0f2926 12%, transparent);
+}
+
+.demo-shell__hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: #4a6561;
+    max-width: 28rem;
+    line-height: 1.4;
+}
+
+.device-chassis {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 2rem 1.25rem 3rem;
+}
+
+.device-chassis__bezel {
+    position: relative;
+    width: min(100%, 22.5rem);
+    padding: 0.65rem;
+    border-radius: 2.35rem;
+    background: linear-gradient(145deg, #2b2f2e 0%, #0a0c0c 55%, #1a1f1e 100%);
+    box-shadow:
+        0 24px 60px color-mix(in oklab, #0f2926 28%, transparent),
+        inset 0 0 0 1px color-mix(in oklab, #fff 12%, transparent);
+}
+
+.device-chassis__sensor {
+    position: absolute;
+    top: 0.45rem;
+    left: 50%;
+    z-index: 2;
+    width: 4.5rem;
+    height: 1.15rem;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: #050606;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, #fff 8%, transparent);
+}
+
+.device-chassis__screen {
+    display: block;
+    width: 100%;
+    height: min(72vh, 40rem);
+    min-height: 36rem;
+    border: 0;
+    border-radius: 1.85rem;
+    background: #f4f8f7;
+}
+
+.launch--embed {
+    min-height: 100%;
+}
+
+.launch--embed .launch-header {
+    padding-top: 0.75rem;
+}
