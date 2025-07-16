@@ -1,15 +1,14 @@
 :root {
-    --demo-color-gray-200: #d9e5e2;
+    --demo-color-gray-200: #e2e8e6;
     --demo-color-gray-600: #4a6561;
-    --demo-color-text-muted: #4a6561;
-    --demo-surface: #f4f8f7;
+    --demo-rotata-bg: #ffffff;
 }
 
 body {
     font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    font-size: 18px;
+    font-size: 17px;
     color: #0f2926;
-    background: var(--demo-surface);
+    background: #eef2f1;
     line-height: 1.5;
 }
 
@@ -26,60 +25,64 @@ body {
     flex-direction: column;
     min-height: 0;
     width: 100%;
+    height: 100%;
 }
 
 .demo__fallback {
-    margin: 1rem 0;
+    margin: auto 1rem;
     padding: 0.85rem 1rem;
     font-size: 1rem;
     color: #7c2d12;
     background: #fff7ed;
     border: 1px solid #fed7aa;
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
 }
 
 .demo__fallback-image {
     width: 100%;
-    max-width: 28rem;
-    margin: 0 auto;
-    height: auto;
+    height: 100%;
+    object-fit: contain;
     display: block;
-    border-radius: 0.75rem;
+    background: var(--demo-rotata-bg);
 }
-
-/* Viewer flush with launch surface — no glass island */
 
 .rotata {
     position: relative;
     flex: 1;
     width: 100%;
-    max-width: none;
-    min-height: min(48vh, 26rem);
+    height: 100%;
+    min-height: 0;
     margin: 0;
     cursor: pointer;
     user-select: none;
     touch-action: none;
     contain: layout style paint;
+    background: var(--demo-rotata-bg);
 }
 
 .rotata__stage {
     position: relative;
     flex: 1;
     width: 100%;
+    height: 100%;
     min-height: inherit;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: stretch;
+    background: var(--demo-rotata-bg);
 }
 
 .rotata__poster {
     display: block;
-    max-width: 100%;
-    max-height: 100%;
-    width: auto;
-    height: auto;
-    border-radius: 0.5rem;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
     object-fit: contain;
+    object-position: center center;
+    background: var(--demo-rotata-bg);
 }
 
 .rotata__images {
@@ -120,13 +123,14 @@ body {
     inset: 0;
     display: none;
     z-index: 2;
-    width: auto;
-    height: auto;
+    width: 100%;
+    height: 100%;
     max-width: 100%;
     max-height: 100%;
-    margin: auto;
+    margin: 0;
     pointer-events: none;
-    background: transparent;
+    background: var(--demo-rotata-bg);
+    object-fit: contain;
 }
 
 .rotata--ready .rotata__canvas {
@@ -134,10 +138,17 @@ body {
     pointer-events: auto;
 }
 
-.rotata--landscape .rotata__canvas,
+.rotata--landscape .rotata__canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    inset: 0;
+    transform: none;
+}
+
 .rotata--portrait .rotata__canvas {
-    width: auto;
-    height: auto;
+    width: 100%;
+    height: 100%;
     max-width: 100%;
     max-height: 100%;
     inset: 0;
@@ -176,46 +187,46 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    padding-bottom: 0.75rem;
+    padding-bottom: 0.65rem;
     text-align: center;
     pointer-events: none;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
 .rotata__hint {
-    opacity: 0.45;
+    opacity: 0.4;
     color: var(--demo-color-gray-600);
 }
 
 .rotata__hint-icon {
     display: block;
-    width: 5.5rem;
+    width: 5rem;
     margin: 0 auto;
 }
 
 .rotata__enable {
-    transition: opacity 280ms ease;
+    transition: opacity 240ms ease;
 }
 
 .rotata__enable-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.35rem 0;
+    padding: 0.25rem 0.5rem;
     font-size: 0;
     font-weight: 600;
-    color: var(--launch-accent-deep, #0d6e5c);
-    background: none;
-    border: 0;
-    border-bottom: 2px solid color-mix(in oklab, var(--launch-accent, #1d9b84) 55%, transparent);
-    border-radius: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #0d6e5c;
+    background: color-mix(in oklab, #fff 92%, #0d6e5c 8%);
+    border: 1px solid color-mix(in oklab, #0d6e5c 22%, transparent);
+    border-radius: 0.35rem;
     box-shadow: none;
     backdrop-filter: none;
 }
 
-.rotata__enable-pill::after {
-    content: var(--demo-rotata-enable, 'Lorem ipsum dolor');
+.rotata__enable-pill::before {
+    content: var(--demo-rotata-enable, 'Click to load 360° view');
     font-size: 0.9375rem;
-    font-family: 'Flow Block', system-ui, sans-serif;
 }
 
 .rotata__load {
@@ -223,11 +234,11 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 0.35rem;
-    min-width: 6rem;
-    padding: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
+    min-width: 8rem;
+    padding: 0.35rem 0.5rem;
+    background: color-mix(in oklab, #fff 94%, #0f2926 6%);
+    border: 1px solid var(--demo-color-gray-200);
+    border-radius: 0.35rem;
     box-shadow: none;
     backdrop-filter: none;
 }
@@ -241,7 +252,7 @@ body {
     font-size: 0.8125rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--demo-color-gray-600);
 }
@@ -249,7 +260,7 @@ body {
 .rotata__progress {
     margin: 0;
     padding: 0;
-    width: min(12rem, 70vw);
+    width: min(10rem, 55vw);
     height: 3px;
     overflow: hidden;
     background: var(--demo-color-gray-200);
@@ -266,6 +277,6 @@ body {
     height: 100%;
     width: 0;
     border-radius: inherit;
-    background: var(--launch-accent-deep, #0d6e5c);
+    background: #0d6e5c;
     transition: width 120ms ease-out;
 }
