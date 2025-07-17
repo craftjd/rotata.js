@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { DemoPage } from './DemoPage.js';
 import { embedUrl } from './embed.js';
-import { PLACEHOLDER } from './placeholderCopy.js';
+import { A11Y } from './placeholderCopy.js';
+import { VIEWER_COPY } from './viewerCopy.js';
 import { DESKTOP_QUERY, useMediaQuery } from './useMediaQuery.js';
 
 type PreviewMode = 'live' | 'mobile';
@@ -16,32 +17,31 @@ export function DemoShell() {
 
     return (
         <div className="demo-shell">
-            <div className="demo-shell__bar" role="toolbar" aria-label={PLACEHOLDER.shell.chassisLabel}>
-                <div className="demo-shell__modes" role="radiogroup" aria-label={PLACEHOLDER.shell.chassisLabel}>
-                    <ModeButton active={mode === 'live'} onClick={() => setMode('live')}>
-                        {PLACEHOLDER.shell.liveLabel}
-                    </ModeButton>
-                    <ModeButton active={mode === 'mobile'} onClick={() => setMode('mobile')}>
-                        {PLACEHOLDER.shell.mobileLabel}
-                    </ModeButton>
-                </div>
-                <p className="demo-shell__hint placeholder-mask">{PLACEHOLDER.shell.chassisHint}</p>
-            </div>
+            {mode === 'live' ? <DemoPage /> : null}
 
-            {mode === 'live' ? (
-                <DemoPage />
-            ) : (
-                <div className="device-chassis" aria-label={PLACEHOLDER.shell.chassisLabel}>
+            {mode === 'mobile' ? (
+                <div className="device-chassis" aria-label={A11Y.previewToolbar}>
                     <div className="device-chassis__bezel">
                         <div className="device-chassis__sensor" aria-hidden="true" />
                         <iframe
                             className="device-chassis__screen"
-                            title={PLACEHOLDER.shell.mobileLabel}
+                            title={VIEWER_COPY.shellPhone}
                             src={embedUrl()}
                         />
                     </div>
                 </div>
-            )}
+            ) : null}
+
+            <div className="demo-shell__dock" role="toolbar" aria-label={A11Y.previewToolbar}>
+                <div className="demo-shell__modes" role="radiogroup" aria-label={A11Y.previewToolbar}>
+                    <ModeButton active={mode === 'live'} onClick={() => setMode('live')}>
+                        {VIEWER_COPY.shellFull}
+                    </ModeButton>
+                    <ModeButton active={mode === 'mobile'} onClick={() => setMode('mobile')}>
+                        {VIEWER_COPY.shellPhone}
+                    </ModeButton>
+                </div>
+            </div>
         </div>
     );
 }
@@ -63,7 +63,7 @@ function ModeButton({
             aria-checked={active}
             onClick={onClick}
         >
-            <span className="placeholder-mask">{children}</span>
+            {children}
         </button>
     );
 }

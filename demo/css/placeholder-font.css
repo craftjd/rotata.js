@@ -1,16 +1,7 @@
 @import '@fontsource/flow-block/latin-400.css';
 
-.placeholder-mask,
-.placeholder-mask :where(h1, h2, h3, h4, p, li, span, button, a, blockquote, footer, strong) {
+.launch__wireframe,
+.launch__wireframe :where(span, p) {
     font-family: 'Flow Block', system-ui, sans-serif;
     font-synthesis: none;
-}
-
-.launch__skip {
-    font-family: system-ui, sans-serif;
-    font-size: 0.875rem;
-}
-
-.demo__fallback {
-    font-family: system-ui, sans-serif;
 }

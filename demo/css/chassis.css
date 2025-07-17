@@ -1,39 +1,32 @@
 .demo-shell {
+    position: relative;
     min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    background: var(--launch-body, #f4f8f7);
+    background: var(--launch-body, #eef2f1);
 }
 
-.demo-shell__bar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem 1.25rem;
-    padding: 0.65rem max(1.25rem, env(safe-area-inset-right)) 0.65rem
-        max(1.25rem, env(safe-area-inset-left));
-    background: color-mix(in oklab, #fff 88%, #1d9b84 12%);
-    border-bottom: 1px solid color-mix(in oklab, #0f2926 10%, transparent);
-    backdrop-filter: blur(8px);
+.demo-shell__dock {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 30;
+    padding: 0.2rem;
+    background: #fff;
+    border: 1px solid color-mix(in oklab, #0f2926 12%, transparent);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px color-mix(in oklab, #0f2926 14%, transparent);
 }
 
 .demo-shell__modes {
     display: inline-flex;
-    padding: 0.2rem;
-    gap: 0.15rem;
-    background: color-mix(in oklab, #0f2926 6%, transparent);
-    border-radius: 999px;
+    gap: 0.1rem;
 }
 
 .demo-shell__mode {
-    padding: 0.45rem 0.95rem;
+    padding: 0.45rem 0.85rem;
+    font-family: system-ui, sans-serif;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: #4a6561;
+    color: #5c716d;
     background: transparent;
     border: 0;
     border-radius: 999px;
@@ -42,63 +35,43 @@
 
 .demo-shell__mode--active {
     color: #0f2926;
-    background: #fff;
-    box-shadow: 0 1px 2px color-mix(in oklab, #0f2926 12%, transparent);
-}
-
-.demo-shell__hint {
-    margin: 0;
-    font-size: 0.8125rem;
-    color: #4a6561;
-    max-width: 28rem;
-    line-height: 1.4;
+    background: #eef2f1;
 }
 
 .device-chassis {
-    flex: 1;
+    min-height: 100dvh;
     display: grid;
     place-items: center;
-    padding: 2rem 1.25rem 3rem;
+    padding: 2rem 1rem 4.5rem;
 }
 
 .device-chassis__bezel {
     position: relative;
-    width: min(100%, 22.5rem);
-    padding: 0.65rem;
-    border-radius: 2.35rem;
-    background: linear-gradient(145deg, #2b2f2e 0%, #0a0c0c 55%, #1a1f1e 100%);
-    box-shadow:
-        0 24px 60px color-mix(in oklab, #0f2926 28%, transparent),
-        inset 0 0 0 1px color-mix(in oklab, #fff 12%, transparent);
+    width: min(100%, 21rem);
+    padding: 0.55rem;
+    border-radius: 2.1rem;
+    background: #121414;
+    box-shadow: 0 20px 50px color-mix(in oklab, #0f2926 22%, transparent);
 }
 
 .device-chassis__sensor {
     position: absolute;
-    top: 0.45rem;
+    top: 0.4rem;
     left: 50%;
     z-index: 2;
-    width: 4.5rem;
-    height: 1.15rem;
+    width: 4rem;
+    height: 1rem;
     transform: translateX(-50%);
     border-radius: 999px;
     background: #050606;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, #fff 8%, transparent);
 }
 
 .device-chassis__screen {
     display: block;
     width: 100%;
-    height: min(72vh, 40rem);
-    min-height: 36rem;
+    height: min(78vh, 42rem);
+    min-height: 34rem;
     border: 0;
-    border-radius: 1.85rem;
-    background: #f4f8f7;
-}
-
-.launch--embed {
-    min-height: 100%;
-}
-
-.launch--embed .launch-header {
-    padding-top: 0.75rem;
+    border-radius: 1.65rem;
+    background: #fff;
 }
