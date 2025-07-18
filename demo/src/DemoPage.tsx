@@ -28,7 +28,8 @@ export function DemoPage() {
         .join(' ');
 
     const deviceStyle = {
-        ['--demo-rotata-enable' as string]: `"${VIEWER_COPY.enable}"`
+        ['--demo-rotata-enable-title' as string]: `"${VIEWER_COPY.enableTitle}"`,
+        ['--demo-rotata-enable-sub' as string]: `"${VIEWER_COPY.enableSub}"`
     };
 
     return (
@@ -45,53 +46,53 @@ export function DemoPage() {
 
             <section className="launch-stage" aria-labelledby="viewer-heading">
                 <h1 id="viewer-heading" className="viewer-copy launch-stage__title">
-                    {VIEWER_COPY.hintIdle}
+                    {exploring ? VIEWER_COPY.hintActive : VIEWER_COPY.hintIdle}
                 </h1>
 
-                <div
-                    className="launch-stage__viewer"
-                    id="device-view"
-                    style={deviceStyle}
-                    aria-label={A11Y.deviceView}
-                >
-                    {!capable ? (
-                        <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
+                <div className="launch-stage__row">
+                    <div className="launch-stage__main">
+                        <div
+                            className="launch-stage__viewer"
+                            id="device-view"
+                            style={deviceStyle}
+                            aria-label={A11Y.deviceView}
+                        >
+                            {!capable ? (
+                                <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
+                            ) : null}
+
+                            {capable ? (
+                                <Rotata
+                                    id={embed ? 'rotata-embed' : 'rotata'}
+                                    className="demo__rotata"
+                                    imagePaths={imagePaths}
+                                    images={FRAME_COUNT}
+                                    sensitivity={8}
+                                    requireClickToLoad
+                                    prefetchCount={12}
+                                    posterSrc={POSTER}
+                                    posterAlt={VIEWER_COPY.posterAlt}
+                                    onLoadProgress={onExplore}
+                                    onFirstDrag={onExplore}
+                                />
+                            ) : (
+                                <img
+                                    className="demo__fallback-image"
+                                    src={POSTER}
+                                    alt={VIEWER_COPY.posterAlt}
+                                />
+                            )}
+                        </div>
+                    </div>
+
+                    {!embed ? (
+                        <aside className="launch-stage__aside launch__wireframe launch__secondary" aria-hidden="true">
+                            {PLACEHOLDER.aside.map((line) => (
+                                <p key={line}>{line}</p>
+                            ))}
+                        </aside>
                     ) : null}
-
-                    {capable ? (
-                        <Rotata
-                            id={embed ? 'rotata-embed' : 'rotata'}
-                            className="demo__rotata"
-                            imagePaths={imagePaths}
-                            images={FRAME_COUNT}
-                            sensitivity={8}
-                            requireClickToLoad
-                            prefetchCount={12}
-                            posterSrc={POSTER}
-                            posterAlt={VIEWER_COPY.posterAlt}
-                            onLoadProgress={onExplore}
-                            onFirstDrag={onExplore}
-                        />
-                    ) : (
-                        <img
-                            className="demo__fallback-image"
-                            src={POSTER}
-                            alt={VIEWER_COPY.posterAlt}
-                        />
-                    )}
                 </div>
-
-                <p className="viewer-copy launch-stage__status" aria-live="polite">
-                    {exploring ? VIEWER_COPY.hintActive : VIEWER_COPY.enable}
-                </p>
-
-                {!embed ? (
-                    <aside className="launch-stage__aside launch__wireframe launch__secondary" aria-hidden="true">
-                        {PLACEHOLDER.aside.map((line) => (
-                            <p key={line}>{line}</p>
-                        ))}
-                    </aside>
-                ) : null}
             </section>
 
             {!embed ? (

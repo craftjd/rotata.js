@@ -3,9 +3,16 @@
     --launch-muted: #5c716d;
     --launch-body: #eef2f1;
     --launch-line: color-mix(in oklab, var(--launch-ink) 10%, transparent);
-    --launch-max: 80rem;
+    --launch-max: 90rem;
+    --launch-viewer-width: 60%;
     color: var(--launch-ink);
     background: var(--launch-body);
+}
+
+@media (min-width: 120rem) {
+    .launch {
+        --launch-viewer-width: 45%;
+    }
 }
 
 .launch__skip {
@@ -39,37 +46,9 @@
     max-width: var(--launch-max);
     margin: 0 auto;
     padding: 0 max(1rem, env(safe-area-inset-right)) 1.25rem max(1rem, env(safe-area-inset-left));
-    display: grid;
-    gap: 0.65rem 1.5rem;
-    align-items: stretch;
-}
-
-@media (min-width: 56rem) {
-    .launch-stage {
-        grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.35fr);
-        grid-template-rows: auto 1fr auto;
-        min-height: min(88vh, 52rem);
-    }
-
-    .launch-stage__title {
-        grid-column: 1 / -1;
-    }
-
-    .launch-stage__viewer {
-        grid-row: 2 / 4;
-        min-height: 0;
-    }
-
-    .launch-stage__status {
-        grid-column: 1;
-        grid-row: 3;
-        align-self: end;
-    }
-
-    .launch-stage__aside {
-        grid-column: 2;
-        grid-row: 2 / 4;
-    }
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
 }
 
 .launch-stage__title {
@@ -78,44 +57,91 @@
     font-weight: 500;
     color: var(--launch-muted);
     line-height: 1.45;
+    max-width: 42rem;
+    transition: color 320ms ease;
+}
+
+.demo--exploring .launch-stage__title {
+    color: var(--launch-ink);
+}
+
+.launch-stage__row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+@media (min-width: 56rem) {
+    .launch-stage__row {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: clamp(1.5rem, 3vw, 3rem);
+    }
+}
+
+.launch-stage__main {
+    width: 100%;
+    min-width: 0;
+}
+
+@media (min-width: 56rem) {
+    .launch-stage__main {
+        flex: 0 0 var(--launch-viewer-width);
+        width: var(--launch-viewer-width);
+        max-width: var(--launch-viewer-width);
+    }
 }
 
 .launch-stage__viewer {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: min(62vh, 40rem);
+    width: 100%;
+    min-height: min(48vh, 28rem);
+    aspect-ratio: 1 / 1;
+    max-height: min(72vh, 36rem);
     background: #fff;
-    border-radius: 0.35rem;
+    border-radius: 0.5rem;
     overflow: hidden;
-    box-shadow: 0 1px 0 var(--launch-line);
+    box-shadow:
+        0 0 0 1px var(--launch-line),
+        0 20px 40px color-mix(in oklab, var(--launch-ink) 8%, transparent);
+    transition:
+        box-shadow 480ms ease,
+        transform 480ms ease;
 }
 
-.launch-stage__status {
-    margin: 0;
-    font-size: 0.9375rem;
-    color: var(--launch-ink);
-    line-height: 1.4;
+.demo--exploring .launch-stage__viewer {
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, #0d6e5c 25%, transparent),
+        0 24px 48px color-mix(in oklab, #0d6e5c 12%, transparent);
 }
 
 .launch-stage__aside {
     display: none;
     flex-direction: column;
-    gap: 0.85rem;
-    padding: 0.25rem 0;
-    font-size: 0.9375rem;
+    gap: 1rem;
+    min-width: 0;
+    font-size: 1rem;
     color: var(--launch-muted);
-    line-height: 1.5;
+    line-height: 1.55;
 }
 
 @media (min-width: 56rem) {
     .launch-stage__aside {
         display: flex;
+        flex: 1 1 0;
+        min-width: 14rem;
+        max-width: 26rem;
+        padding-top: 0.35rem;
     }
 }
 
 .launch-stage__aside p {
     margin: 0;
+    max-width: 38ch;
 }
 
 .launch-proof {
@@ -127,19 +153,28 @@
     line-height: 1.45;
 }
 
+.launch--embed {
+    --launch-viewer-width: 100%;
+}
+
 .launch--embed .launch-stage {
     min-height: 100dvh;
     padding-bottom: 0.5rem;
 }
 
-.launch--embed .launch-stage__title {
-    font-size: 0.9375rem;
-    padding-top: 0.35rem;
+.launch--embed .launch-stage__main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    width: 100%;
 }
 
 .launch--embed .launch-stage__viewer {
     flex: 1;
     min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
     border-radius: 0;
     box-shadow: none;
 }
