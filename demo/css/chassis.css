@@ -1,7 +1,7 @@
 .demo-shell {
     position: relative;
     min-height: 100dvh;
-    background: var(--launch-body, #eef2f1);
+    background: var(--launch-exterior, #e3ebe8);
 }
 
 .demo-shell__dock {

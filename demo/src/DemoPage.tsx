@@ -9,28 +9,37 @@ const FRAME_COUNT = 72;
 const POSTER = '/images/Karie_360_01.jpg';
 const imagePaths = buildImagePaths(FRAME_COUNT);
 
+type ViewerPhase = 'idle' | 'loading' | 'ready';
+
 export function DemoPage() {
     const capable = supportsRotata();
-    const [exploring, setExploring] = useState(false);
+    const [phase, setPhase] = useState<ViewerPhase>('idle');
+    const [loadPercent, setLoadPercent] = useState(0);
     const embed = isEmbedMode();
 
-    const onExplore = useCallback(() => {
-        setExploring(true);
+    const onLoadProgress = useCallback((percent: number) => {
+        setPhase('loading');
+        setLoadPercent(percent);
     }, []);
 
-    const rootClass = [
-        'demo',
-        'launch',
-        exploring ? 'demo--exploring' : '',
-        embed ? 'launch--embed' : ''
-    ]
+    const onReady = useCallback(() => {
+        setPhase('ready');
+    }, []);
+
+    const onFirstDrag = useCallback(() => {
+        setPhase('ready');
+    }, []);
+
+    const rootClass = ['demo', 'launch', phase === 'ready' ? 'demo--ready' : '', embed ? 'launch--embed' : '']
         .filter(Boolean)
         .join(' ');
 
-    const deviceStyle = {
-        ['--demo-rotata-enable-title' as string]: `"${VIEWER_COPY.enableTitle}"`,
-        ['--demo-rotata-enable-sub' as string]: `"${VIEWER_COPY.enableSub}"`
-    };
+    const railCopy =
+        phase === 'loading'
+            ? `${VIEWER_COPY.loading} ${loadPercent}%`
+            : phase === 'ready'
+              ? VIEWER_COPY.hintActive
+              : VIEWER_COPY.enable;
 
     return (
         <main className={rootClass} id="top" aria-label={A11Y.pageLabel}>
@@ -38,66 +47,56 @@ export function DemoPage() {
                 {A11Y.skipToViewer}
             </a>
 
-            {!embed ? (
-                <div className="launch-chrome launch__wireframe launch__secondary" aria-hidden="true">
-                    <span className="launch-chrome__brand">{PLACEHOLDER.brand}</span>
-                </div>
-            ) : null}
-
-            <section className="launch-stage" aria-labelledby="viewer-heading">
-                <h1 id="viewer-heading" className="viewer-copy launch-stage__title">
-                    {exploring ? VIEWER_COPY.hintActive : VIEWER_COPY.hintIdle}
-                </h1>
-
-                <div className="launch-stage__row">
-                    <div className="launch-stage__main">
-                        <div
-                            className="launch-stage__viewer"
-                            id="device-view"
-                            style={deviceStyle}
-                            aria-label={A11Y.deviceView}
-                        >
-                            {!capable ? (
-                                <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
-                            ) : null}
-
-                            {capable ? (
-                                <Rotata
-                                    id={embed ? 'rotata-embed' : 'rotata'}
-                                    className="demo__rotata"
-                                    imagePaths={imagePaths}
-                                    images={FRAME_COUNT}
-                                    sensitivity={8}
-                                    requireClickToLoad
-                                    prefetchCount={12}
-                                    posterSrc={POSTER}
-                                    posterAlt={VIEWER_COPY.posterAlt}
-                                    onLoadProgress={onExplore}
-                                    onFirstDrag={onExplore}
-                                />
-                            ) : (
-                                <img
-                                    className="demo__fallback-image"
-                                    src={POSTER}
-                                    alt={VIEWER_COPY.posterAlt}
-                                />
-                            )}
-                        </div>
-                    </div>
-
-                    {!embed ? (
-                        <aside className="launch-stage__aside launch__wireframe launch__secondary" aria-hidden="true">
+            <div className="launch-frame">
+                {!embed ? (
+                    <header className="launch-meta">
+                        <h1 className="viewer-copy launch-meta__title">{VIEWER_COPY.hintIdle}</h1>
+                        <p className="viewer-copy launch-meta__note">{VIEWER_COPY.hmNote}</p>
+                        <p className="launch-meta__brand launch__wireframe" aria-hidden="true">
+                            {PLACEHOLDER.brand}
+                        </p>
+                        <div className="launch-meta__aside launch__wireframe" aria-hidden="true">
                             {PLACEHOLDER.aside.map((line) => (
                                 <p key={line}>{line}</p>
                             ))}
-                        </aside>
-                    ) : null}
-                </div>
-            </section>
+                        </div>
+                    </header>
+                ) : null}
 
-            {!embed ? (
-                <p className="launch-proof viewer-copy">{VIEWER_COPY.hmNote}</p>
-            ) : null}
+                <div className="launch-lens" id="device-view" aria-label={A11Y.deviceView}>
+                    <div className="launch-lens__viewport">
+                        {!capable ? (
+                            <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
+                        ) : null}
+
+                        {capable ? (
+                            <Rotata
+                                id={embed ? 'rotata-embed' : 'rotata'}
+                                className="demo__rotata"
+                                imagePaths={imagePaths}
+                                images={FRAME_COUNT}
+                                sensitivity={8}
+                                requireClickToLoad
+                                prefetchCount={12}
+                                posterSrc={POSTER}
+                                posterAlt={VIEWER_COPY.posterAlt}
+                                onLoadProgress={onLoadProgress}
+                                onReady={onReady}
+                                onFirstDrag={onFirstDrag}
+                            />
+                        ) : (
+                            <img
+                                className="demo__fallback-image"
+                                src={POSTER}
+                                alt={VIEWER_COPY.posterAlt}
+                            />
+                        )}
+                    </div>
+                    <p className="launch-lens__rail viewer-copy" aria-live="polite">
+                        {railCopy}
+                    </p>
+                </div>
+            </div>
         </main>
     );
 }

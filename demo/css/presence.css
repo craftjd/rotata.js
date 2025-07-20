@@ -1,17 +1,15 @@
-.launch__secondary {
-    transition: opacity 400ms ease;
+.launch-meta {
+    transition: opacity 380ms ease;
 }
 
-.demo--exploring .launch__secondary {
-    opacity: 0.55;
-}
-
-.demo--exploring .viewer-copy {
-    opacity: 1;
+.demo--ready .launch-meta {
+    opacity: 0.72;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .launch__secondary {
+    .launch-meta,
+    .launch-lens::before,
+    .rotata__hint {
         transition: none;
     }
 }

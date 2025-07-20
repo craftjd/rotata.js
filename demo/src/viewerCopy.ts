@@ -1,11 +1,11 @@
 /** Readable copy for rotata UX and reviewer-facing hints (system UI). */
 export const VIEWER_COPY = {
-    enableTitle: 'Load 360° view',
-    enableSub: 'Tap or click anywhere on the product',
+    enable: 'Click anywhere in the frame to load the 360° view',
+    loading: 'Loading',
     posterAlt: 'Product preview — front',
-    hintIdle: 'Interactive product view — load frames, then drag to spin.',
-    hintActive: 'Drag horizontally to rotate · pinch-friendly on touch devices',
-    hmNote: 'Wireframe launch chrome · rotata embed · npm run ci:full',
+    hintIdle: 'Product release preview — interactive 360° embed',
+    hintActive: 'Drag to rotate',
+    hmNote: 'rotata.js · React wrapper · CI: npm run ci:full',
     shellFull: 'Full width',
     shellPhone: 'Phone preview'
 } as const;

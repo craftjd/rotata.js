@@ -1,17 +1,19 @@
 .launch {
     --launch-ink: #0f2926;
-    --launch-muted: #5c716d;
-    --launch-body: #eef2f1;
-    --launch-line: color-mix(in oklab, var(--launch-ink) 10%, transparent);
-    --launch-max: 90rem;
-    --launch-viewer-width: 60%;
+    --launch-muted: #566e68;
+    --launch-exterior: #e3ebe8;
+    --launch-lens: #ffffff;
+    --launch-accent: #1a8f78;
+    --launch-gutter: clamp(1.25rem, 3.5vw, 2.75rem);
+    --launch-lens-width: min(60vw, 40rem);
     color: var(--launch-ink);
-    background: var(--launch-body);
+    background: var(--launch-exterior);
+    min-height: 100dvh;
 }
 
 @media (min-width: 120rem) {
     .launch {
-        --launch-viewer-width: 45%;
+        --launch-lens-width: min(45vw, 42rem);
     }
 }
 
@@ -20,169 +22,191 @@
     left: -9999px;
     z-index: 100;
     padding: 0.5rem 1rem;
-    background: #fff;
+    background: var(--launch-lens);
     border-radius: 0.5rem;
     font-family: system-ui, sans-serif;
     font-size: 0.875rem;
 }
 
 .launch__skip:focus {
-    left: 1rem;
-    top: 1rem;
+    left: var(--launch-gutter);
+    top: var(--launch-gutter);
 }
 
-.launch-chrome {
-    max-width: var(--launch-max);
-    margin: 0 auto;
-    padding: 0.85rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
-}
-
-.launch-chrome__brand {
-    font-size: 1rem;
-    font-weight: 600;
-}
-
-.launch-stage {
-    max-width: var(--launch-max);
-    margin: 0 auto;
-    padding: 0 max(1rem, env(safe-area-inset-right)) 1.25rem max(1rem, env(safe-area-inset-left));
+.launch-frame {
+    min-height: 100dvh;
+    padding: var(--launch-gutter);
     display: flex;
     flex-direction: column;
-    gap: 0.85rem;
+    gap: clamp(1rem, 2.5vw, 1.75rem);
 }
 
-.launch-stage__title {
+.launch-meta {
+    display: grid;
+    gap: 0.45rem 2rem;
+    max-width: 36rem;
+}
+
+@media (min-width: 56rem) {
+    .launch-meta {
+        grid-template-columns: 1fr minmax(12rem, 18rem);
+        grid-template-rows: auto auto 1fr;
+        max-width: none;
+        width: 100%;
+        align-items: start;
+    }
+
+    .launch-meta__title {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .launch-meta__note {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .launch-meta__brand {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        text-align: right;
+    }
+
+    .launch-meta__aside {
+        grid-column: 2;
+        grid-row: 2 / span 2;
+    }
+}
+
+.launch-meta__title {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: 1rem;
     font-weight: 500;
-    color: var(--launch-muted);
     line-height: 1.45;
-    max-width: 42rem;
-    transition: color 320ms ease;
-}
-
-.demo--exploring .launch-stage__title {
     color: var(--launch-ink);
 }
 
-.launch-stage__row {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1.25rem;
-    width: 100%;
-}
-
-@media (min-width: 56rem) {
-    .launch-stage__row {
-        flex-direction: row;
-        align-items: flex-start;
-        gap: clamp(1.5rem, 3vw, 3rem);
-    }
-}
-
-.launch-stage__main {
-    width: 100%;
-    min-width: 0;
-}
-
-@media (min-width: 56rem) {
-    .launch-stage__main {
-        flex: 0 0 var(--launch-viewer-width);
-        width: var(--launch-viewer-width);
-        max-width: var(--launch-viewer-width);
-    }
-}
-
-.launch-stage__viewer {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    min-height: min(48vh, 28rem);
-    aspect-ratio: 1 / 1;
-    max-height: min(72vh, 36rem);
-    background: #fff;
-    border-radius: 0.5rem;
-    overflow: hidden;
-    box-shadow:
-        0 0 0 1px var(--launch-line),
-        0 20px 40px color-mix(in oklab, var(--launch-ink) 8%, transparent);
-    transition:
-        box-shadow 480ms ease,
-        transform 480ms ease;
-}
-
-.demo--exploring .launch-stage__viewer {
-    box-shadow:
-        0 0 0 1px color-mix(in oklab, #0d6e5c 25%, transparent),
-        0 24px 48px color-mix(in oklab, #0d6e5c 12%, transparent);
-}
-
-.launch-stage__aside {
-    display: none;
-    flex-direction: column;
-    gap: 1rem;
-    min-width: 0;
-    font-size: 1rem;
-    color: var(--launch-muted);
-    line-height: 1.55;
-}
-
-@media (min-width: 56rem) {
-    .launch-stage__aside {
-        display: flex;
-        flex: 1 1 0;
-        min-width: 14rem;
-        max-width: 26rem;
-        padding-top: 0.35rem;
-    }
-}
-
-.launch-stage__aside p {
+.launch-meta__note {
     margin: 0;
-    max-width: 38ch;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--launch-muted);
 }
 
-.launch-proof {
-    max-width: var(--launch-max);
-    margin: 0 auto;
-    padding: 1rem max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left));
-    font-size: 0.8125rem;
+.launch-meta__brand {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.launch-meta__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
     color: var(--launch-muted);
-    line-height: 1.45;
+}
+
+.launch-meta__aside p {
+    margin: 0;
+    max-width: 32ch;
+}
+
+.launch-lens {
+    position: relative;
+    width: var(--launch-lens-width);
+    max-width: 100%;
+    margin: 0 auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--launch-lens);
+    border-radius: 1.125rem;
+    overflow: hidden;
+    box-shadow: 0 28px 56px color-mix(in oklab, var(--launch-ink) 7%, transparent);
+}
+
+/* Futuristic corner sight — on lens, not on product */
+.launch-lens::before {
+    content: '';
+    position: absolute;
+    inset: 0.85rem;
+    z-index: 6;
+    pointer-events: none;
+    border-radius: 0.65rem;
+    background:
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 0 0 / 1.25rem 1px no-repeat,
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 0 0 / 1px 1.25rem no-repeat,
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 100% 0 / 1.25rem 1px no-repeat,
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 100% 0 / 1px 1.25rem no-repeat,
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 0 100% / 1.25rem 1px no-repeat,
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 0 100% / 1px 1.25rem no-repeat,
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 100% 100% / 1.25rem 1px no-repeat,
+        linear-gradient(var(--launch-accent), var(--launch-accent)) 100% 100% / 1px 1.25rem no-repeat;
+    opacity: 0.35;
+    transition: opacity 400ms ease;
+}
+
+.demo--ready .launch-lens::before {
+    opacity: 0.12;
+}
+
+.launch-lens__viewport {
+    position: relative;
+    flex: 1;
+    min-height: min(46vh, 30rem);
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--launch-lens);
+}
+
+.launch-lens__rail {
+    margin: 0;
+    padding: 0.7rem 1.1rem 0.85rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--launch-muted);
+    background: color-mix(in oklab, var(--launch-exterior) 55%, var(--launch-lens));
+    border-top: 1px solid color-mix(in oklab, var(--launch-exterior) 80%, var(--launch-ink) 4%);
+}
+
+.demo--ready .launch-lens__rail {
+    color: var(--launch-ink);
 }
 
 .launch--embed {
-    --launch-viewer-width: 100%;
+    --launch-lens-width: 100%;
 }
 
-.launch--embed .launch-stage {
+.launch--embed .launch-frame {
+    padding: 0;
     min-height: 100dvh;
-    padding-bottom: 0.5rem;
 }
 
-.launch--embed .launch-stage__main {
+.launch--embed .launch-meta {
+    display: none;
+}
+
+.launch--embed .launch-lens {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
     width: 100%;
 }
 
-.launch--embed .launch-stage__viewer {
-    flex: 1;
-    min-height: 0;
-    max-height: none;
-    aspect-ratio: auto;
-    border-radius: 0;
-    box-shadow: none;
+.launch--embed .launch-lens::before {
+    display: none;
 }
 
-.launch--embed .launch-proof,
-.launch--embed .launch-chrome,
-.launch--embed .launch-stage__aside {
-    display: none;
+.launch--embed .launch-lens__viewport {
+    aspect-ratio: auto;
+    min-height: 0;
+    flex: 1;
 }
 
 .viewer-copy {
