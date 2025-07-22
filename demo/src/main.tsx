@@ -9,6 +9,7 @@ import '../css/demo.css';
 import '../css/launch.css';
 import '../css/presence.css';
 import '../css/chassis.css';
+import '../css/future.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) {
