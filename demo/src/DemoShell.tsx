@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DemoPage } from './DemoPage.js';
 import { embedUrl } from './embed.js';
 import { A11Y } from './placeholderCopy.js';
@@ -11,12 +11,20 @@ export function DemoShell() {
     const isDesktop = useMediaQuery(DESKTOP_QUERY);
     const [mode, setMode] = useState<PreviewMode>('live');
 
+    useEffect(() => {
+        const on = isDesktop && mode === 'mobile';
+        document.documentElement.classList.toggle('launch-root--device-preview', on);
+        return () => document.documentElement.classList.remove('launch-root--device-preview');
+    }, [isDesktop, mode]);
+
     if (!isDesktop) {
         return <DemoPage />;
     }
 
+    const shellClass = ['demo-shell', mode === 'mobile' ? 'demo-shell--device' : ''].filter(Boolean).join(' ');
+
     return (
-        <div className="demo-shell">
+        <div className={shellClass}>
             {mode === 'live' ? <DemoPage /> : null}
 
             {mode === 'mobile' ? (

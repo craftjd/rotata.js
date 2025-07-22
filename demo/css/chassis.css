@@ -4,6 +4,18 @@
     background: var(--launch-exterior, #e3ebe8);
 }
 
+html.launch-root--device-preview,
+html.launch-root--device-preview body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.demo-shell--device {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
 .demo-shell__dock {
     position: fixed;
     right: max(1rem, env(safe-area-inset-right));
@@ -39,16 +51,20 @@
 }
 
 .device-chassis {
-    min-height: 100dvh;
+    height: 100dvh;
+    min-height: 0;
     display: grid;
     place-items: center;
-    padding: 2rem 1rem 4.5rem;
+    padding: max(0.75rem, env(safe-area-inset-top)) 1rem max(4.25rem, calc(3.5rem + env(safe-area-inset-bottom)));
+    overflow: hidden;
+    box-sizing: border-box;
 }
 
 .device-chassis__bezel {
     position: relative;
-    width: min(100%, 21rem);
-    padding: 0.55rem;
+    width: min(100%, 20.5rem);
+    max-height: 100%;
+    padding: 0.5rem;
     border-radius: 2.1rem;
     background: #121414;
     box-shadow: 0 20px 50px color-mix(in oklab, #0f2926 22%, transparent);
@@ -56,11 +72,11 @@
 
 .device-chassis__sensor {
     position: absolute;
-    top: 0.4rem;
+    top: 0.38rem;
     left: 50%;
     z-index: 2;
     width: 4rem;
-    height: 1rem;
+    height: 0.9rem;
     transform: translateX(-50%);
     border-radius: 999px;
     background: #050606;
@@ -69,8 +85,8 @@
 .device-chassis__screen {
     display: block;
     width: 100%;
-    height: min(78vh, 42rem);
-    min-height: 34rem;
+    height: min(calc(100dvh - 6rem), 40rem);
+    max-height: min(calc(100dvh - 6rem), 40rem);
     border: 0;
     border-radius: 1.65rem;
     background: #fff;

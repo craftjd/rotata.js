@@ -192,8 +192,9 @@ body {
     color: var(--demo-color-gray-600);
 }
 
-.rotata--ready .rotata__hint {
-    opacity: 0.38;
+.demo--ready .rotata__hint {
+    bottom: 2.85rem;
+    opacity: 0.52;
 }
 
 .rotata__hint-icon {
