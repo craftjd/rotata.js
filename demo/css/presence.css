@@ -1,15 +1,20 @@
-.launch-meta {
-    transition: opacity 380ms ease;
+.launch-band {
+    opacity: 0.52;
+    transition: opacity 420ms ease;
 }
 
-.demo--ready .launch-meta {
-    opacity: 0.72;
+.demo--engaged .launch-band {
+    opacity: 0.28;
+}
+
+.demo--ready .launch-band {
+    opacity: 0.22;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .launch-meta,
-    .launch-lens::before,
-    .rotata__hint {
+    .launch-band,
+    .product-stage__hud,
+    .product-stage__frame {
         transition: none;
     }
 }

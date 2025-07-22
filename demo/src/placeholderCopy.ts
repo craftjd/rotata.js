@@ -11,6 +11,8 @@ const sentence = () => lorem.generateSentences(1);
 /** Obfuscated healthcare marketing filler only. */
 export const PLACEHOLDER = {
     brand: words(2),
+    title: words(5),
+    price: words(2),
     aside: [sentence(), sentence()] as const
 } as const;
 
