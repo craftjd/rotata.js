@@ -1,18 +1,4 @@
-.launch-band {
-    opacity: 0.52;
-    transition: opacity 420ms ease;
-}
-
-.demo--engaged .launch-band {
-    opacity: 0.28;
-}
-
-.demo--ready .launch-band {
-    opacity: 0.22;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .launch-band,
     .product-stage__hud,
     .product-stage__frame {
         transition: none;

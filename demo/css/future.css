@@ -1,221 +1,162 @@
-/* 2027–2028 demo skin — product stage premise unchanged */
+/* 2029 — calm, user-friendly future skin (readable first) */
 
 html:has(.demo-future) body {
-    background: #070d0c;
-    color: #e8f2ef;
+    background: #dfe8e4;
+    color: #1a2e29;
 }
 
 .demo-shell:has(.demo-future) {
-    background: #070d0c;
+    background: #dfe8e4;
 }
 
 .demo-future.launch {
-    --launch-ink: #0c1614;
-    --launch-muted: #5c736d;
-    --launch-exterior: #070d0c;
-    --launch-surface: #f6fbf9;
-    --launch-accent: #2dffc4;
-    --launch-accent-dim: #14a87d;
-    --launch-signal: #8b7dff;
-    --launch-band: clamp(0.4rem, 1vw, 0.65rem);
-    --future-grid: color-mix(in oklab, var(--launch-accent) 7%, transparent);
+    --launch-ink: #1a2e29;
+    --launch-muted: #4f6660;
+    --launch-exterior: #dfe8e4;
+    --launch-surface: #ffffff;
+    --launch-accent: #1f9a7a;
+    --launch-accent-soft: #b8e8d9;
+    --launch-band: clamp(0.5rem, 1.25vw, 0.85rem);
     min-height: 100dvh;
-    background-color: var(--launch-exterior);
-    background-image:
-        linear-gradient(var(--future-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--future-grid) 1px, transparent 1px),
-        radial-gradient(ellipse 100% 70% at 0% 0%, color-mix(in oklab, var(--launch-accent) 14%, transparent), transparent 55%),
-        radial-gradient(ellipse 80% 50% at 100% 100%, color-mix(in oklab, var(--launch-signal) 12%, transparent), transparent 50%);
-    background-size:
-        28px 28px,
-        28px 28px,
-        100% 100%,
-        100% 100%;
+    background: var(--launch-exterior);
 }
 
 .demo-future .launch-band {
-    align-items: center;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid color-mix(in oklab, var(--launch-accent) 22%, transparent);
-    background: color-mix(in oklab, #0f1a18 88%, var(--launch-accent) 4%);
-    backdrop-filter: blur(8px);
+    align-items: flex-start;
+    gap: 0.25rem 1.5rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--launch-exterior) 55%, #fff 45%);
+    border: 1px solid color-mix(in oklab, var(--launch-ink) 8%, transparent);
+    opacity: 1;
 }
 
-.demo-future .launch-band__title,
-.demo-future .launch-band__note {
-    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
-    font-size: 0.625rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: color-mix(in oklab, #c5ddd6 75%, var(--launch-accent) 25%);
+.demo-future .launch-band__title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--launch-ink);
 }
 
 .demo-future .launch-band__note {
-    color: color-mix(in oklab, #8aa39c 70%, var(--launch-signal) 30%);
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--launch-muted);
+}
+
+@media (min-width: 40rem) {
+    .demo-future .launch-band {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+    }
 }
 
 .demo-future .product-stage {
-    border-radius: 0;
-    border: 1px solid color-mix(in oklab, var(--launch-ink) 6%, #fff 94%);
-    background:
-        linear-gradient(180deg, #fdfffe 0%, var(--launch-surface) 42%, #e8f2ee 100%);
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--launch-ink) 7%, #fff 93%);
+    background: var(--launch-surface);
     box-shadow: none;
 }
 
 .demo-future .product-stage__mast {
-    border-bottom-color: color-mix(in oklab, var(--launch-ink) 5%, transparent);
+    border-bottom-color: color-mix(in oklab, var(--launch-exterior) 65%, var(--launch-ink) 5%);
 }
 
 .demo-future .product-stage__nav span {
-    width: 1.25rem;
-    height: 1px;
-    border-radius: 0;
-    background: color-mix(in oklab, var(--launch-ink) 18%, transparent);
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--launch-accent-soft) 55%, var(--launch-muted));
 }
 
 .demo-future .product-stage__details {
-    border-color: color-mix(in oklab, var(--launch-ink) 6%, transparent);
-    background: color-mix(in oklab, #fff 92%, var(--launch-accent) 3%);
+    border-color: color-mix(in oklab, var(--launch-exterior) 60%, var(--launch-ink) 6%);
+    background: color-mix(in oklab, #fff 96%, var(--launch-accent-soft) 4%);
 }
 
 .demo-future .product-stage__viewer {
-    background: #fcfefd;
+    background: #fff;
 }
 
-/* Corner bracket telemetry instead of soft glow */
+/* Gentle “you can interact here” cue — no brackets or orbits */
 .demo-future .product-stage__frame {
     box-shadow: none;
-    background:
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) 1.1rem 1rem / 1.35rem 1px no-repeat,
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) 1.1rem 1rem / 1px 1.35rem no-repeat,
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) calc(100% - 1.1rem) 1rem / 1.35rem 1px no-repeat,
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) calc(100% - 1.1rem) 1rem / 1px 1.35rem no-repeat,
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) 1.1rem calc(100% - 1.1rem) / 1.35rem 1px no-repeat,
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) 1.1rem calc(100% - 1.1rem) / 1px 1.35rem no-repeat,
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) calc(100% - 1.1rem) calc(100% - 1.1rem) / 1.35rem 1px
-            no-repeat,
-        linear-gradient(var(--launch-accent-dim), var(--launch-accent-dim)) calc(100% - 1.1rem) calc(100% - 1.1rem) / 1px 1.35rem
-            no-repeat;
-    animation: none;
+    background: none;
+    border-radius: inherit;
+    transition: opacity 380ms ease;
 }
 
 .demo-future:not(.demo--engaged) .product-stage__frame {
-    animation: future-bracket-pulse 2.4s ease-in-out infinite;
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--launch-accent) 22%, transparent);
+    animation: future-invite 2.8s ease-in-out infinite;
+}
+
+.demo-future.demo--engaged .product-stage__frame {
+    opacity: 0.35;
+    animation: none;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--launch-accent-soft) 80%, transparent);
 }
 
 .demo-future.demo--ready .product-stage__frame {
-    opacity: 0.15;
-}
-
-@keyframes future-bracket-pulse {
-    0%,
-    100% {
-        opacity: 0.45;
-    }
-
-    50% {
-        opacity: 1;
-    }
-}
-
-.demo-future .product-stage__orbit {
-    position: absolute;
-    inset: 8%;
-    z-index: 6;
-    pointer-events: none;
-    border-radius: 50%;
-    border: 1px solid color-mix(in oklab, var(--launch-signal) 28%, transparent);
-    opacity: 0;
-    transition: opacity 480ms ease;
-}
-
-.demo-future:not(.demo--engaged) .product-stage__orbit {
-    opacity: 0.35;
-    animation: future-orbit 28s linear infinite;
-}
-
-.demo-future:not(.demo--engaged) .product-stage__orbit::before {
-    content: '';
-    position: absolute;
-    top: -2px;
-    left: 50%;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--launch-accent);
-    box-shadow: 0 0 12px var(--launch-accent);
-    transform: translateX(-50%);
-}
-
-.demo-future.demo--engaged .product-stage__orbit {
     opacity: 0;
     animation: none;
+    box-shadow: none;
 }
 
-@keyframes future-orbit {
-    to {
-        transform: rotate(360deg);
+@keyframes future-invite {
+    0%,
+    100% {
+        box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--launch-accent) 16%, transparent);
+    }
+
+    50% {
+        box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--launch-accent) 32%, transparent);
     }
 }
 
-.demo-future .product-stage__telemetry {
+.demo-future .product-stage__badge {
     position: absolute;
     top: 0.85rem;
-    right: 0.9rem;
+    left: 0.9rem;
     z-index: 9;
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    pointer-events: none;
-    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
-    font-size: 0.625rem;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: color-mix(in oklab, var(--launch-ink) 55%, var(--launch-accent-dim));
-}
-
-.demo-future .product-stage__telemetry::before {
-    content: '';
-    width: 0.35rem;
-    height: 0.35rem;
-    border-radius: 50%;
-    background: var(--launch-accent-dim);
-    box-shadow: 0 0 0 2px color-mix(in oklab, var(--launch-accent) 35%, transparent);
-}
-
-.demo-future.demo--loading .product-stage__telemetry::before {
-    animation: future-telemetry-blink 0.8s steps(2) infinite;
-}
-
-.demo-future.demo--ready .product-stage__telemetry::before {
-    background: var(--launch-accent);
-    box-shadow: 0 0 10px color-mix(in oklab, var(--launch-accent) 65%, transparent);
-}
-
-@keyframes future-telemetry-blink {
-    50% {
-        opacity: 0.25;
-    }
+    line-height: 1.2;
+    color: var(--launch-ink);
+    background: color-mix(in oklab, #fff 92%, var(--launch-accent-soft) 8%);
+    border: 1px solid color-mix(in oklab, var(--launch-accent) 25%, transparent);
+    border-radius: 999px;
+    pointer-events: none;
+    box-shadow: 0 4px 14px color-mix(in oklab, var(--launch-ink) 6%, transparent);
 }
 
 .demo-future .product-stage__hud {
     left: 50%;
     right: auto;
-    bottom: max(0.85rem, env(safe-area-inset-bottom));
-    width: min(calc(100% - 2rem), 26rem);
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    width: min(calc(100% - 2.5rem), 22rem);
     transform: translateX(-50%);
-    padding: 0.55rem 1rem 0.6rem;
-    border-radius: 999px;
-    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    color: #ecfff8;
-    background: color-mix(in oklab, #0a1613 78%, var(--launch-accent) 8%);
-    border: 1px solid color-mix(in oklab, var(--launch-accent) 45%, transparent);
-    box-shadow: 0 0 24px color-mix(in oklab, var(--launch-accent) 22%, transparent);
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    color: var(--launch-ink);
+    background: color-mix(in oklab, #fff 88%, var(--launch-accent-soft) 12%);
+    border: 1px solid color-mix(in oklab, var(--launch-accent) 20%, transparent);
+    box-shadow: 0 10px 28px color-mix(in oklab, var(--launch-ink) 8%, transparent);
 }
 
 .demo-future.demo--engaged .product-stage__hud {
@@ -223,74 +164,65 @@ html:has(.demo-future) body {
 }
 
 .demo-future.demo--ready .product-stage__hud {
-    opacity: 0.72;
-    transform: translateX(-50%) translateY(0.1rem);
-    border-color: color-mix(in oklab, var(--launch-accent) 28%, transparent);
-    box-shadow: none;
+    opacity: 0.88;
+    transform: translateX(-50%);
+    box-shadow: 0 6px 18px color-mix(in oklab, var(--launch-ink) 5%, transparent);
 }
 
 .demo-future .product-stage__hud-pip {
-    width: 0.35rem;
-    height: 0.35rem;
+    width: 0.5rem;
+    height: 0.5rem;
     background: var(--launch-accent);
-    box-shadow: 0 0 8px var(--launch-accent);
+    box-shadow: none;
+    animation: future-hud-pip 1.8s ease-in-out infinite;
 }
 
-.demo-future .viewer-copy.launch-band__title,
-.demo-future .viewer-copy.launch-band__note,
-.demo-future .product-stage__hud.viewer-copy {
-    font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, monospace;
-}
+@keyframes future-hud-pip {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.85;
+    }
 
-.demo-future .launch-band {
-    opacity: 0.62;
-}
-
-.demo-future.demo--engaged .launch-band {
-    opacity: 0.34;
-}
-
-.demo-future.demo--ready .launch-band {
-    opacity: 0.26;
+    50% {
+        transform: scale(1.12);
+        opacity: 1;
+    }
 }
 
 .demo-future {
-    --demo-color-gray-200: #c8e8dc;
-    --demo-color-gray-600: #2f5f52;
-    --demo-rotata-bg: #fcfefd;
-    --demo-accent: var(--launch-accent-dim);
+    --demo-color-gray-200: #dcebe5;
+    --demo-color-gray-600: #4a6561;
+    --demo-rotata-bg: #ffffff;
+    --demo-accent: var(--launch-accent);
 }
 
 .demo-future .rotata__progress-bar {
-    background: linear-gradient(90deg, var(--launch-signal), var(--launch-accent));
+    background: linear-gradient(90deg, var(--launch-accent-soft), var(--launch-accent));
 }
 
 .demo-future.demo--ready .rotata__hint {
-    filter: drop-shadow(0 0 8px color-mix(in oklab, var(--launch-accent) 40%, transparent));
+    filter: none;
 }
 
 .demo-shell:has(.demo-future) .demo-shell__dock {
-    border-color: color-mix(in oklab, var(--launch-accent) 35%, transparent);
-    background: color-mix(in oklab, #0f1a18 92%, transparent);
-    box-shadow: 0 0 20px color-mix(in oklab, var(--launch-accent) 18%, transparent);
+    border-color: color-mix(in oklab, var(--launch-ink) 10%, transparent);
+    background: #fff;
+    box-shadow: 0 8px 22px color-mix(in oklab, var(--launch-ink) 10%, transparent);
 }
 
 .demo-shell:has(.demo-future) .demo-shell__mode {
-    color: #8aa39c;
+    color: var(--launch-muted);
 }
 
 .demo-shell:has(.demo-future) .demo-shell__mode--active {
-    color: #ecfff8;
-    background: color-mix(in oklab, var(--launch-accent) 22%, #0f1a18);
-}
-
-.demo-shell:has(.demo-future) .device-chassis__bezel {
-    border: 1px solid color-mix(in oklab, var(--launch-accent) 25%, #121414);
+    color: var(--launch-ink);
+    background: color-mix(in oklab, var(--launch-accent-soft) 45%, #fff);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .demo-future .product-stage__orbit,
-    .demo-future:not(.demo--engaged) .product-stage__frame {
+    .demo-future:not(.demo--engaged) .product-stage__frame,
+    .demo-future .product-stage__hud-pip {
         animation: none !important;
     }
 }

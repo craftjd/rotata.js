@@ -45,7 +45,6 @@ export function DemoPage() {
         'launch',
         'demo-future',
         engaged ? 'demo--engaged' : '',
-        phase === 'loading' ? 'demo--loading' : '',
         phase === 'ready' ? 'demo--ready' : '',
         embed ? 'launch--embed' : ''
     ]
@@ -112,15 +111,10 @@ export function DemoPage() {
                                 />
                             )}
 
-                            <div className="product-stage__orbit" aria-hidden="true" />
                             <div className="product-stage__frame" aria-hidden="true" />
-                            <div className="product-stage__telemetry" aria-hidden="true">
-                                {phase === 'loading'
-                                    ? `ldg ${loadPercent}`
-                                    : phase === 'ready'
-                                      ? 'rot 360'
-                                      : 'seq idle'}
-                            </div>
+                            {phase === 'ready' ? (
+                                <span className="product-stage__badge viewer-copy">{VIEWER_COPY.badgeReady}</span>
+                            ) : null}
                             <p className="product-stage__hud viewer-copy" aria-live="polite">
                                 <span className="product-stage__hud-label">{hudCopy}</span>
                                 {phase === 'idle' ? (
