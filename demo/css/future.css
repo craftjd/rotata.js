@@ -1,24 +1,24 @@
-/* 2029 — soft ambiance, tactile cues, scrollable product canvas */
+/* 2029 — spatial product canvas (human futurism, not tech chrome) */
 
 html:has(.demo-future) body {
-    background: #ebece9;
+    background: #eceee9;
     color: #1f2c28;
 }
 
 .demo-shell:has(.demo-future) {
-    background: #ebece9;
+    background: #eceee9;
 }
 
 .demo-future.launch {
     --launch-ink: #1f2c28;
     --launch-muted: #627570;
-    --launch-exterior: #ebece9;
+    --launch-exterior: #eceee9;
     --launch-surface: #ffffff;
     --launch-accent: #2da88a;
-    --launch-accent-soft: #d4ece4;
+    --launch-accent-soft: #d9ece6;
     --launch-band: clamp(0.35rem, 0.9vw, 0.55rem);
     min-height: 100dvh;
-    background: linear-gradient(180deg, #f3f4f2 0%, var(--launch-exterior) 42%, #e6e8e5 100%);
+    background: linear-gradient(165deg, #f5f6f3 0%, var(--launch-exterior) 48%, #e5e7e3 100%);
 }
 
 .demo-future .launch-shell {
@@ -32,7 +32,6 @@ html:has(.demo-future) body {
     align-items: start;
     gap: 0.55rem 0.75rem;
     padding: 0.2rem 0.35rem 0.3rem;
-    margin: 0;
     background: transparent;
     border: 0;
     opacity: 1;
@@ -46,7 +45,7 @@ html:has(.demo-future) body {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--launch-muted);
-    background: color-mix(in oklab, #fff 70%, var(--launch-exterior) 30%);
+    background: color-mix(in oklab, #fff 72%, var(--launch-exterior) 28%);
     border-radius: 999px;
 }
 
@@ -79,23 +78,20 @@ html:has(.demo-future) body {
     flex-direction: column;
     min-height: 0;
     flex: 1;
-    border-radius: 0.85rem;
+    border-radius: 1.15rem;
     border: 0;
     background: var(--launch-surface);
-    box-shadow:
-        0 1px 0 color-mix(in oklab, #fff 80%, transparent),
-        0 18px 42px color-mix(in oklab, var(--launch-ink) 5%, transparent);
+    box-shadow: none;
 }
 
 .demo-future .product-stage__mast {
     flex-shrink: 0;
-    padding: 0.55rem 1rem;
-    border-bottom: 0;
+    padding: 0.65rem 1.15rem 0.35rem;
 }
 
 .demo-future .product-stage__brand {
     font-size: 0.75rem;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.16em;
 }
 
 .demo-future .product-stage__scroll {
@@ -110,48 +106,57 @@ html:has(.demo-future) body {
 .demo-future .product-stage__layout--immersive {
     display: grid;
     grid-template-rows: auto auto;
-    gap: 0;
-    min-height: min(100%, 36rem);
+    gap: clamp(1.25rem, 3.5vw, 2rem);
+    padding: 0 clamp(0.85rem, 2.5vw, 1.5rem) clamp(1rem, 3vw, 1.75rem);
 }
 
-@media (min-width: 50rem) {
+@media (min-width: 52rem) {
     .demo-future .product-stage__layout--immersive {
         grid-template-rows: 1fr;
-        grid-template-columns: minmax(0, 1.15fr) minmax(15rem, 0.85fr);
-        min-height: min(68vh, 42rem);
-    }
-}
-
-@media (min-width: 70rem) {
-    .demo-future .product-stage__layout--immersive {
-        grid-template-columns: minmax(0, 1.22fr) minmax(17rem, 0.78fr);
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        gap: clamp(1.5rem, 4vw, 2.75rem);
+        align-items: stretch;
+        min-height: min(72vh, 44rem);
     }
 }
 
 .demo-future .product-stage__viewer {
     position: relative;
-    min-height: clamp(18rem, 48vh, 30rem);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 100%;
     background: #fff;
+    border-radius: 0.85rem;
+    overflow: hidden;
 }
 
-@media (min-width: 50rem) {
+@media (min-width: 52rem) {
     .demo-future .product-stage__viewer {
-        min-height: clamp(20rem, 62vh, 36rem);
+        aspect-ratio: auto;
+        height: 100%;
+        min-height: 26rem;
     }
 }
 
+/* Idle cue: only a slim bottom band (~9%), not a full vignette */
 .demo-future:not(.demo--engaged) .product-stage__viewer::before {
     content: '';
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 6;
+    height: 9%;
     pointer-events: none;
-    background: radial-gradient(
-        circle at 50% 48%,
-        color-mix(in oklab, var(--launch-ink) 0%, transparent) 32%,
-        color-mix(in oklab, var(--launch-ink) 9%, transparent) 100%
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        color-mix(in oklab, var(--launch-ink) 5%, transparent) 100%
     );
-    transition: opacity 420ms ease;
+    transition: opacity 320ms ease;
 }
 
 .demo-future.demo--engaged .product-stage__viewer::before {
@@ -159,151 +164,112 @@ html:has(.demo-future) body {
 }
 
 .demo-future .product-stage__viewer::after {
-    content: '';
-    position: absolute;
-    top: 8%;
-    right: 0;
-    bottom: 8%;
-    width: clamp(2.5rem, 12%, 5.5rem);
-    z-index: 4;
-    pointer-events: none;
-    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--launch-accent-soft) 55%, #fff));
-    opacity: 0;
-}
-
-@media (min-width: 50rem) {
-    .demo-future .product-stage__viewer::after {
-        opacity: 1;
-    }
+    content: none;
 }
 
 .demo-future .product-story {
-    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 1rem;
-    padding: clamp(1.15rem, 3vw, 1.85rem) clamp(1rem, 3vw, 2.1rem) clamp(1.35rem, 4vw, 2.25rem);
-    background: linear-gradient(
-        175deg,
-        color-mix(in oklab, var(--launch-accent-soft) 28%, #fff) 0%,
-        #fff 55%,
-        color-mix(in oklab, var(--launch-exterior) 14%, #fff) 100%
-    );
+    gap: 1.05rem;
+    padding: 0.15rem 0 0.5rem;
+    background: transparent;
     border: 0;
 }
 
-@media (min-width: 50rem) {
+@media (min-width: 52rem) {
     .demo-future .product-story {
         justify-content: center;
-        margin-left: -0.35rem;
-        padding-left: clamp(1.35rem, 2.5vw, 2rem);
-        background: linear-gradient(
-            100deg,
-            color-mix(in oklab, var(--launch-accent-soft) 38%, #fff) 0%,
-            #fff 22%,
-            #fff 100%
-        );
+        padding: clamp(0.5rem, 2vh, 1.5rem) 0;
     }
 }
 
 .demo-future.demo--engaged .product-story__chips li:nth-child(1),
 .demo-future.demo--ready .product-story__chips li:nth-child(1) {
-    border-color: color-mix(in oklab, var(--launch-accent) 40%, transparent);
-    background: color-mix(in oklab, var(--launch-accent-soft) 50%, #fff);
-    transform: translateY(-1px);
+    background: color-mix(in oklab, var(--launch-accent-soft) 72%, #fff);
+    color: color-mix(in oklab, var(--launch-ink) 82%, var(--launch-accent));
 }
 
 .demo-future.demo--ready .product-story__chips li:nth-child(2) {
-    border-color: color-mix(in oklab, var(--launch-accent) 28%, transparent);
+    background: color-mix(in oklab, var(--launch-accent-soft) 42%, #fff);
 }
 
 .demo-future .product-story__kicker {
     margin: 0;
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: color-mix(in oklab, var(--launch-accent) 65%, var(--launch-ink));
+    color: color-mix(in oklab, var(--launch-accent) 55%, var(--launch-muted));
 }
 
 .demo-future .product-story__title {
     margin: 0;
-    font-size: clamp(1.75rem, 4.2vw, 2.85rem);
+    font-size: clamp(1.85rem, 4.5vw, 3rem);
     font-weight: 600;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
     color: var(--launch-ink);
-    max-width: 13ch;
+    max-width: 11ch;
 }
 
 .demo-future .product-story__price {
     margin: 0;
-    font-size: clamp(1.05rem, 1.9vw, 1.25rem);
+    font-size: clamp(1.05rem, 1.9vw, 1.3rem);
     font-weight: 600;
-    letter-spacing: 0.01em;
     color: var(--launch-muted);
 }
 
 .demo-future .product-story__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    margin: 0.15rem 0 0;
+    gap: 0.5rem;
+    margin: 0.2rem 0 0;
     padding: 0;
     list-style: none;
 }
 
 .demo-future .product-story__chips li {
-    padding: 0.4rem 0.7rem;
+    padding: 0.42rem 0.75rem;
     font-size: 0.8125rem;
     line-height: 1.25;
     border-radius: 999px;
-    border: 1px solid color-mix(in oklab, var(--launch-ink) 7%, transparent);
-    background: color-mix(in oklab, #fff 92%, var(--launch-exterior) 8%);
-    transition:
-        border-color 320ms ease,
-        background 320ms ease,
-        transform 320ms ease;
+    border: 0;
+    background: color-mix(in oklab, var(--launch-exterior) 32%, #fff);
+    transition: background 320ms ease, color 320ms ease;
 }
 
 .demo-future .product-story__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.55rem;
-    margin-top: 0.5rem;
-    padding-bottom: 0.15rem;
+    margin-top: 0.65rem;
 }
 
 .demo-future .product-story__cta {
-    padding: 0.62rem 1.15rem;
+    padding: 0.65rem 1.2rem;
     font-size: 0.8125rem;
     font-weight: 600;
     border-radius: 999px;
     background: var(--launch-ink);
     color: #f7fbf9;
-    box-shadow: 0 8px 20px color-mix(in oklab, var(--launch-ink) 12%, transparent);
-}
-
-.demo-future .product-story__cta--ghost {
-    background: transparent;
-    color: var(--launch-ink);
-    border: 1px solid color-mix(in oklab, var(--launch-ink) 11%, transparent);
     box-shadow: none;
 }
 
-.demo-future .product-stage__hud {
-    display: none;
+.demo-future .product-story__cta--ghost {
+    background: color-mix(in oklab, var(--launch-exterior) 38%, #fff);
+    color: var(--launch-ink);
+    border: 0;
 }
 
+.demo-future .product-stage__hud,
 .demo-future .product-stage__frame {
     display: none;
 }
 
-/* Idle initialize affordance — icon + halo, not copy */
 .demo-future .product-stage__ignite {
     position: absolute;
-    inset: 0;
+    inset: 0 0 9%;
     z-index: 8;
     display: grid;
     place-items: center;
@@ -312,42 +278,45 @@ html:has(.demo-future) body {
 
 .demo-future .product-stage__ignite-halo {
     position: absolute;
-    width: clamp(4.5rem, 14vw, 5.75rem);
-    height: clamp(4.5rem, 14vw, 5.75rem);
+    width: clamp(4.25rem, 12vw, 5.25rem);
+    height: clamp(4.25rem, 12vw, 5.25rem);
     border-radius: 50%;
-    border: 1px solid color-mix(in oklab, var(--launch-accent) 35%, transparent);
-    animation: future-ignite-halo 2.4s ease-in-out infinite;
+    border: 0;
+    background: radial-gradient(
+        circle,
+        color-mix(in oklab, var(--launch-accent) 14%, transparent) 0%,
+        transparent 70%
+    );
+    animation: future-ignite-halo 2.6s ease-in-out infinite;
 }
 
 .demo-future .product-stage__ignite-core {
     position: relative;
     display: grid;
     place-items: center;
-    width: clamp(3.35rem, 10vw, 4rem);
-    height: clamp(3.35rem, 10vw, 4rem);
+    width: clamp(3.15rem, 9vw, 3.75rem);
+    height: clamp(3.15rem, 9vw, 3.75rem);
     border-radius: 50%;
     color: var(--launch-accent);
-    background: color-mix(in oklab, #fff 94%, var(--launch-accent-soft) 6%);
-    box-shadow:
-        0 14px 36px color-mix(in oklab, var(--launch-ink) 14%, transparent),
-        inset 0 0 0 1px color-mix(in oklab, #fff 70%, var(--launch-accent) 8%);
-    animation: future-ignite-core 2.4s ease-in-out infinite;
+    background: color-mix(in oklab, #fff 96%, var(--launch-accent-soft) 4%);
+    box-shadow: 0 10px 28px color-mix(in oklab, var(--launch-ink) 9%, transparent);
+    animation: future-ignite-core 2.6s ease-in-out infinite;
 }
 
 .demo-future .product-stage__ignite-icon {
-    width: 2rem;
-    height: 2rem;
+    width: 1.85rem;
+    height: 1.85rem;
 }
 
 @keyframes future-ignite-halo {
     0%,
     100% {
-        transform: scale(0.92);
-        opacity: 0.55;
+        transform: scale(0.94);
+        opacity: 0.7;
     }
 
     50% {
-        transform: scale(1.08);
+        transform: scale(1.06);
         opacity: 1;
     }
 }
@@ -359,7 +328,7 @@ html:has(.demo-future) body {
     }
 
     50% {
-        transform: scale(1.04);
+        transform: scale(1.03);
     }
 }
 
@@ -368,23 +337,30 @@ html:has(.demo-future) body {
     top: 0.75rem;
     left: 0.85rem;
     z-index: 9;
-    padding: 0.38rem 0.7rem;
+    padding: 0.38rem 0.72rem;
     font-size: 0.75rem;
     font-weight: 600;
-    line-height: 1.2;
     color: var(--launch-ink);
-    background: color-mix(in oklab, #fff 92%, var(--launch-accent-soft) 8%);
-    border: 1px solid color-mix(in oklab, var(--launch-accent) 18%, transparent);
+    background: color-mix(in oklab, #fff 90%, var(--launch-accent-soft) 10%);
+    border: 0;
     border-radius: 999px;
     pointer-events: none;
-    box-shadow: 0 6px 18px color-mix(in oklab, var(--launch-ink) 6%, transparent);
+    box-shadow: none;
 }
 
 .demo-future {
-    --demo-color-gray-200: #e3efea;
+    --demo-color-gray-200: #e5f0eb;
     --demo-color-gray-600: #4d635e;
     --demo-rotata-bg: #ffffff;
     --demo-accent: var(--launch-accent);
+}
+
+.demo-future .demo__rotata,
+.demo-future .rotata,
+.demo-future .rotata__stage {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
 }
 
 .demo-future .rotata {
@@ -404,12 +380,12 @@ html:has(.demo-future) body {
 }
 
 .demo-future.demo--ready .rotata__hint {
-    bottom: 1.1rem;
-    opacity: 0.48;
+    bottom: 0.65rem;
+    opacity: 0.42;
 }
 
 .demo-future.demo--ready .rotata__hint-icon {
-    width: 3.25rem;
+    width: 3rem;
 }
 
 .demo-future.launch--embed .product-story {
@@ -420,16 +396,36 @@ html:has(.demo-future) body {
     grid-template-rows: 1fr;
     grid-template-columns: 1fr;
     min-height: 100%;
+    padding: 0;
 }
 
 .demo-future.launch--embed .product-stage__viewer {
-    min-height: 100%;
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 0;
+    border-radius: 0;
+}
+
+/* Phone preview: flat device, no dramatic shadow stack */
+.demo-shell:has(.demo-future) .device-chassis__bezel {
+    background: #242726;
+    padding: 0.4rem;
+    border-radius: 1.75rem;
+    box-shadow: none;
+}
+
+.demo-shell:has(.demo-future) .device-chassis__sensor {
+    height: 0.75rem;
+}
+
+.demo-shell:has(.demo-future) .device-chassis__screen {
+    border-radius: 1.35rem;
 }
 
 .demo-shell:has(.demo-future) .demo-shell__dock {
-    border-color: color-mix(in oklab, var(--launch-ink) 8%, transparent);
+    border: 1px solid color-mix(in oklab, var(--launch-ink) 7%, transparent);
     background: #fff;
-    box-shadow: 0 8px 22px color-mix(in oklab, var(--launch-ink) 8%, transparent);
+    box-shadow: none;
 }
 
 .demo-shell:has(.demo-future) .demo-shell__mode {
@@ -438,7 +434,7 @@ html:has(.demo-future) body {
 
 .demo-shell:has(.demo-future) .demo-shell__mode--active {
     color: var(--launch-ink);
-    background: color-mix(in oklab, var(--launch-accent-soft) 42%, #fff);
+    background: color-mix(in oklab, var(--launch-accent-soft) 40%, #fff);
 }
 
 @media (prefers-reduced-motion: reduce) {

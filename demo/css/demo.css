@@ -204,7 +204,7 @@ body {
     color: var(--demo-color-gray-600);
 }
 
-.demo--ready .rotata__hint {
+.demo--ready:not(.demo-future) .rotata__hint {
     bottom: 2.85rem;
     opacity: 0.52;
 }
