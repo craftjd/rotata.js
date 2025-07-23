@@ -8,6 +8,7 @@ export const VIEWER_COPY = {
     hmNote: 'rotata.js · @rotata/react · npm run ci:full',
     bandLabel: 'Reviewer',
     badgeReady: '360° view',
-    shellFull: 'Full width',
-    shellPhone: 'Phone preview'
+    enterLive: 'Open interactive product view',
+    exitLive: 'Close',
+    a11yMarketing: 'Product marketing preview. Activate the product image to enter the live experience.'
 } as const;
