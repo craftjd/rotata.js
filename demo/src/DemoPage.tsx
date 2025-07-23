@@ -11,6 +11,16 @@ const imagePaths = buildImagePaths(FRAME_COUNT);
 
 type ViewerPhase = 'idle' | 'loading' | 'ready';
 
+function liveStatus(phase: ViewerPhase, loadPercent: number): string {
+    if (phase === 'loading') {
+        return `${VIEWER_COPY.loading} ${loadPercent}%`;
+    }
+    if (phase === 'ready') {
+        return VIEWER_COPY.hintActive;
+    }
+    return VIEWER_COPY.enable;
+}
+
 export function DemoPage() {
     const capable = supportsRotata();
     const [phase, setPhase] = useState<ViewerPhase>('idle');
@@ -45,24 +55,22 @@ export function DemoPage() {
         'launch',
         'demo-future',
         engaged ? 'demo--engaged' : '',
+        phase === 'loading' ? 'demo--loading' : '',
         phase === 'ready' ? 'demo--ready' : '',
         embed ? 'launch--embed' : ''
     ]
         .filter(Boolean)
         .join(' ');
 
-    const hudCopy =
-        phase === 'loading'
-            ? `${VIEWER_COPY.loading} ${loadPercent}%`
-            : phase === 'ready'
-              ? VIEWER_COPY.hintActive
-              : VIEWER_COPY.enable;
-
     return (
         <main className={rootClass} id="top" aria-label={A11Y.pageLabel}>
             <a className="launch__skip" href="#device-view">
                 {A11Y.skipToViewer}
             </a>
+
+            <p className="sr-only" aria-live="polite">
+                {liveStatus(phase, loadPercent)}
+            </p>
 
             <div className="launch-shell">
                 {!embed ? (
@@ -75,14 +83,9 @@ export function DemoPage() {
                 <section className="product-stage" id="device-view" aria-label={A11Y.deviceView}>
                     <header className="product-stage__mast launch__wireframe">
                         <p className="product-stage__brand">{PLACEHOLDER.brand}</p>
-                        <nav className="product-stage__nav" aria-hidden="true">
-                            <span />
-                            <span />
-                            <span />
-                        </nav>
                     </header>
 
-                    <div className="product-stage__layout">
+                    <div className="product-stage__layout product-stage__layout--immersive">
                         <div className="product-stage__viewer">
                             {!capable ? (
                                 <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
@@ -115,23 +118,26 @@ export function DemoPage() {
                             {phase === 'ready' ? (
                                 <span className="product-stage__badge viewer-copy">{VIEWER_COPY.badgeReady}</span>
                             ) : null}
-                            <p className="product-stage__hud viewer-copy" aria-live="polite">
-                                <span className="product-stage__hud-label">{hudCopy}</span>
-                                {phase === 'idle' ? (
-                                    <span className="product-stage__hud-pip" aria-hidden="true" />
-                                ) : null}
-                            </p>
                         </div>
 
-                        <div className="product-stage__details launch__wireframe">
-                            <h1 className="product-stage__title">{PLACEHOLDER.title}</h1>
-                            <p className="product-stage__price">{PLACEHOLDER.price}</p>
-                            {PLACEHOLDER.aside.map((line) => (
-                                <p key={line} className="product-stage__blurb">
-                                    {line}
-                                </p>
-                            ))}
-                        </div>
+                        {!embed ? (
+                            <aside className="product-story launch__wireframe" aria-hidden="true">
+                                <p className="product-story__kicker">{PLACEHOLDER.kicker}</p>
+                                <h1 className="product-story__title">{PLACEHOLDER.title}</h1>
+                                <p className="product-story__price">{PLACEHOLDER.price}</p>
+                                <ul className="product-story__chips">
+                                    {PLACEHOLDER.highlights.map((chip) => (
+                                        <li key={chip}>{chip}</li>
+                                    ))}
+                                </ul>
+                                <form className="product-story__actions" aria-hidden="true">
+                                    <span className="product-story__cta">{PLACEHOLDER.highlights[0]}</span>
+                                    <span className="product-story__cta product-story__cta--ghost">
+                                        {PLACEHOLDER.highlights[1]}
+                                    </span>
+                                </form>
+                            </aside>
+                        ) : null}
                     </div>
                 </section>
             </div>

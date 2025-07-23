@@ -6,14 +6,14 @@ const lorem = new LoremIpsum({
 });
 
 const words = (n: number) => lorem.generateWords(n);
-const sentence = () => lorem.generateSentences(1);
 
-/** Obfuscated healthcare marketing filler only. */
+/** Obfuscated product marketing filler only. */
 export const PLACEHOLDER = {
     brand: words(2),
-    title: words(5),
+    kicker: words(3),
+    title: words(4),
     price: words(2),
-    aside: [sentence(), sentence()] as const
+    highlights: [words(2), words(2), words(2), words(2)] as const
 } as const;
 
 export const A11Y = {
