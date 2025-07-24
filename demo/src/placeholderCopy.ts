@@ -10,7 +10,7 @@ const words = (n: number) => lorem.generateWords(n);
 /** Obfuscated product marketing filler only. */
 export const PLACEHOLDER = {
     brand: words(2),
-    kicker: words(3),
+    kicker: words(6),
     title: words(4),
     price: words(2),
     highlights: [words(2), words(2), words(2), words(2)] as const

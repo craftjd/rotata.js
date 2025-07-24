@@ -6,9 +6,9 @@ export const VIEWER_COPY = {
     hintIdle: 'Interactive product page sample',
     hintActive: 'Drag left or right to turn the product',
     hmNote: 'rotata.js · @rotata/react · npm run ci:full',
-    bandLabel: 'Reviewer',
+    bandLabel: 'Demo',
     badgeReady: '360° view',
-    enterLive: 'Open interactive product view',
+    enterLive: 'Load interactive 360° product view',
     exitLive: 'Close',
-    a11yMarketing: 'Product marketing preview. Activate the product image to enter the live experience.'
+    a11yMarketing: 'Product marketing preview. Activate the product image to load the interactive view.'
 } as const;

@@ -4,17 +4,15 @@ import { buildImagePaths } from './buildImagePaths.js';
 import { isEmbedMode } from './embed.js';
 import { A11Y, PLACEHOLDER } from './placeholderCopy.js';
 import { VIEWER_COPY } from './viewerCopy.js';
-import { ViewerIdleAffordance } from './ViewerIdleAffordance.js';
 
 const FRAME_COUNT = 72;
 const POSTER = '/images/Karie_360_01.jpg';
 const imagePaths = buildImagePaths(FRAME_COUNT);
 
 type ViewerPhase = 'idle' | 'loading' | 'ready';
-type PagePresence = 'marketing' | 'live';
 
-function liveStatus(presence: PagePresence, phase: ViewerPhase, loadPercent: number): string {
-    if (presence === 'marketing') {
+function liveStatus(booted: boolean, live: boolean, phase: ViewerPhase, loadPercent: number): string {
+    if (!booted && !live) {
         return VIEWER_COPY.a11yMarketing;
     }
     if (phase === 'loading') {
@@ -29,9 +27,12 @@ function liveStatus(presence: PagePresence, phase: ViewerPhase, loadPercent: num
 export function DemoPage() {
     const capable = supportsRotata();
     const embed = isEmbedMode();
-    const [presence, setPresence] = useState<PagePresence>(embed ? 'live' : 'marketing');
+
+    const [session, setSession] = useState(0);
+    const [booted, setBooted] = useState(embed);
+    const [live, setLive] = useState(embed);
     const [heroTease, setHeroTease] = useState(false);
-    const [phase, setPhase] = useState<ViewerPhase>('idle');
+    const [phase, setPhase] = useState<ViewerPhase>(embed ? 'loading' : 'idle');
     const [loadPercent, setLoadPercent] = useState(0);
 
     useEffect(() => {
@@ -42,20 +43,26 @@ export function DemoPage() {
         return () => document.documentElement.classList.remove('launch-root--embed');
     }, [embed]);
 
+    const exitToMarketing = useCallback(() => {
+        setLive(false);
+        setBooted(false);
+        setPhase('idle');
+        setLoadPercent(0);
+        setSession((value) => value + 1);
+    }, []);
+
     useEffect(() => {
-        if (presence !== 'live' || phase !== 'idle') {
+        if (!live) {
             return;
         }
         const onKey = (event: KeyboardEvent) => {
             if (event.key === 'Escape' && !embed) {
-                setPresence('marketing');
-                setPhase('idle');
-                setLoadPercent(0);
+                exitToMarketing();
             }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [presence, phase, embed]);
+    }, [live, embed, exitToMarketing]);
 
     const onLoadProgress = useCallback((percent: number) => {
         setPhase('loading');
@@ -64,37 +71,45 @@ export function DemoPage() {
 
     const onReady = useCallback(() => {
         setPhase('ready');
+        requestAnimationFrame(() => {
+            setLive(true);
+        });
     }, []);
 
     const onFirstDrag = useCallback(() => {
         setPhase('ready');
     }, []);
 
-    const enterLiveSite = useCallback(() => {
-        if (!capable) {
+    const startBoot = useCallback(() => {
+        if (!capable || booted) {
             return;
         }
-        setPresence('live');
+        setBooted(true);
         setHeroTease(false);
-    }, [capable]);
-
-    const engaged = phase !== 'idle';
-    const onLiveSite = presence === 'live';
+        setPhase('loading');
+    }, [booted, capable]);
 
     const rootClass = [
         'demo',
         'launch',
         'demo-future',
-        onLiveSite ? 'demo--live-site' : 'demo--marketing',
-        engaged ? 'demo--engaged' : '',
+        live ? 'demo--live-site' : 'demo--marketing',
+        booted ? 'demo--booted' : '',
         phase === 'loading' ? 'demo--loading' : '',
         phase === 'ready' ? 'demo--ready' : '',
+        live ? 'demo--live-reveal' : '',
         embed ? 'launch--embed' : ''
     ]
         .filter(Boolean)
         .join(' ');
 
-    const heroClass = ['product-hero', heroTease ? 'product-hero--tease' : ''].filter(Boolean).join(' ');
+    const heroClass = ['product-hero', heroTease ? 'product-hero--tease' : '', booted ? 'product-hero--booted' : '']
+        .filter(Boolean)
+        .join(' ');
+
+    const focusClass = ['product-focus', live ? 'product-focus--live' : 'product-focus--marketing']
+        .filter(Boolean)
+        .join(' ');
 
     return (
         <main className={rootClass} id="top" aria-label={A11Y.pageLabel}>
@@ -103,38 +118,47 @@ export function DemoPage() {
             </a>
 
             <p className="sr-only" aria-live="polite">
-                {liveStatus(presence, phase, loadPercent)}
+                {liveStatus(booted, live, phase, loadPercent)}
             </p>
 
             <div className="launch-shell">
                 {!embed ? (
                     <header className="launch-band">
                         <span className="viewer-copy launch-band__label">{VIEWER_COPY.bandLabel}</span>
-                        <div className="launch-band__copy">
-                            <p className="viewer-copy launch-band__title">{VIEWER_COPY.hintIdle}</p>
-                            <p className="viewer-copy launch-band__note">{VIEWER_COPY.hmNote}</p>
-                        </div>
+                        <p className="viewer-copy launch-band__title">{VIEWER_COPY.hintIdle}</p>
+                        <p className="viewer-copy launch-band__note">{VIEWER_COPY.hmNote}</p>
                     </header>
                 ) : null}
 
-                {presence === 'marketing' && !embed ? (
-                    <article className="product-marketing" id="device-view">
-                        <header className="product-marketing__mast launch__wireframe">
-                            <p className="product-marketing__brand">{PLACEHOLDER.brand}</p>
-                        </header>
+                <div className="experience" id="device-view">
+                    {!live && !booted && !embed ? (
+                        <div className="product-marketing__intro launch__wireframe">
+                            <p className="product-marketing__kicker">{PLACEHOLDER.kicker}</p>
+                            <h1 className="product-marketing__title">{PLACEHOLDER.title}</h1>
+                            <p className="product-marketing__price">{PLACEHOLDER.price}</p>
+                            <ul className="product-marketing__chips">
+                                {PLACEHOLDER.highlights.map((chip) => (
+                                    <li key={chip}>{chip}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    ) : null}
 
-                        <div className="product-marketing__canvas">
-                            <div className="product-marketing__intro launch__wireframe">
-                                <p className="product-marketing__kicker">{PLACEHOLDER.kicker}</p>
-                                <h1 className="product-marketing__title">{PLACEHOLDER.title}</h1>
-                                <p className="product-marketing__price">{PLACEHOLDER.price}</p>
-                                <ul className="product-marketing__chips">
-                                    {PLACEHOLDER.highlights.map((chip) => (
-                                        <li key={chip}>{chip}</li>
-                                    ))}
-                                </ul>
-                            </div>
+                    {live && !embed ? (
+                        <button
+                            type="button"
+                            className="product-live__backdrop"
+                            aria-label={VIEWER_COPY.exitLive}
+                            onClick={exitToMarketing}
+                        />
+                    ) : null}
 
+                    <section
+                        className={focusClass}
+                        aria-label={A11Y.deviceView}
+                        onClick={(event) => event.stopPropagation()}
+                    >
+                        {!booted ? (
                             <button
                                 type="button"
                                 className={heroClass}
@@ -143,7 +167,7 @@ export function DemoPage() {
                                 onPointerLeave={() => setHeroTease(false)}
                                 onFocus={() => setHeroTease(true)}
                                 onBlur={() => setHeroTease(false)}
-                                onClick={enterLiveSite}
+                                onClick={startBoot}
                             >
                                 <img
                                     className="product-hero__image"
@@ -151,68 +175,37 @@ export function DemoPage() {
                                     alt={VIEWER_COPY.posterAlt}
                                     draggable={false}
                                 />
-                                <span className="product-hero__sheen" aria-hidden="true" />
-                                <span className="product-hero__halo" aria-hidden="true" />
-                            </button>
-                        </div>
-                    </article>
-                ) : null}
-
-                {onLiveSite ? (
-                    <section className="product-live" id="device-view" aria-label={A11Y.deviceView}>
-                        {!embed && phase === 'idle' ? (
-                            <button
-                                type="button"
-                                className="product-live__leave viewer-copy"
-                                onClick={() => {
-                                    setPresence('marketing');
-                                    setPhase('idle');
-                                    setLoadPercent(0);
-                                }}
-                            >
-                                {VIEWER_COPY.exitLive}
+                                <span className="product-hero__edge" aria-hidden="true" />
                             </button>
                         ) : null}
 
-                        <header className="product-live__mast launch__wireframe">
-                            <p className="product-live__brand">{PLACEHOLDER.brand}</p>
-                        </header>
+                        {booted && capable ? (
+                            <Rotata
+                                key={session}
+                                id={embed ? 'rotata-embed' : 'rotata'}
+                                className="demo__rotata product-focus__rotata"
+                                imagePaths={imagePaths}
+                                images={FRAME_COUNT}
+                                sensitivity={8}
+                                requireClickToLoad={false}
+                                prefetchCount={12}
+                                posterSrc={POSTER}
+                                posterAlt={VIEWER_COPY.posterAlt}
+                                onLoadProgress={onLoadProgress}
+                                onReady={onReady}
+                                onFirstDrag={onFirstDrag}
+                            />
+                        ) : null}
 
-                        <div className="product-live__stage">
-                            {!capable ? (
-                                <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
-                            ) : null}
+                        {booted && !capable ? (
+                            <img className="demo__fallback-image" src={POSTER} alt={VIEWER_COPY.posterAlt} />
+                        ) : null}
 
-                            {capable ? (
-                                <Rotata
-                                    id={embed ? 'rotata-embed' : 'rotata'}
-                                    className="demo__rotata"
-                                    imagePaths={imagePaths}
-                                    images={FRAME_COUNT}
-                                    sensitivity={8}
-                                    requireClickToLoad
-                                    prefetchCount={12}
-                                    posterSrc={POSTER}
-                                    posterAlt={VIEWER_COPY.posterAlt}
-                                    onLoadProgress={onLoadProgress}
-                                    onReady={onReady}
-                                    onFirstDrag={onFirstDrag}
-                                />
-                            ) : (
-                                <img
-                                    className="demo__fallback-image"
-                                    src={POSTER}
-                                    alt={VIEWER_COPY.posterAlt}
-                                />
-                            )}
-
-                            {phase === 'idle' && capable ? <ViewerIdleAffordance /> : null}
-                            {phase === 'ready' ? (
-                                <span className="product-stage__badge viewer-copy">{VIEWER_COPY.badgeReady}</span>
-                            ) : null}
-                        </div>
+                        {phase === 'ready' ? (
+                            <span className="product-stage__badge viewer-copy">{VIEWER_COPY.badgeReady}</span>
+                        ) : null}
                     </section>
-                ) : null}
+                </div>
             </div>
         </main>
     );
