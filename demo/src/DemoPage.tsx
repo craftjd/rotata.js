@@ -3,6 +3,7 @@ import { Rotata, supportsRotata } from '@rotata/react';
 import { buildImagePaths } from './buildImagePaths.js';
 import { isEmbedMode } from './embed.js';
 import { A11Y, PLACEHOLDER } from './placeholderCopy.js';
+import { PreludeHeroButton } from './PreludeHeroButton.js';
 import { VIEWER_COPY } from './viewerCopy.js';
 
 const FRAME_COUNT = 72;
@@ -31,7 +32,6 @@ export function DemoPage() {
     const [session, setSession] = useState(0);
     const [live, setLive] = useState(embed);
     const [phoneFrame, setPhoneFrame] = useState(false);
-    const [heroTease, setHeroTease] = useState(false);
     const [phase, setPhase] = useState<ViewerPhase>(embed ? 'loading' : 'idle');
     const [loadPercent, setLoadPercent] = useState(0);
 
@@ -81,12 +81,9 @@ export function DemoPage() {
         if (!capable) {
             return;
         }
-        setHeroTease(false);
         setLive(true);
         setPhase('loading');
     }, [capable]);
-
-    const heroClass = ['prelude__hero', heroTease ? 'prelude__hero--tease' : ''].filter(Boolean).join(' ');
 
     const rootClass = [
         'demo',
@@ -122,39 +119,16 @@ export function DemoPage() {
 
                 {!live && !embed ? (
                     <article className="prelude" id="device-view">
-                        <div className="prelude__story viewer-copy">
-                            <p className="prelude__lead">{VIEWER_COPY.preludeLead}</p>
-                            <ul className="prelude__points">
-                                {VIEWER_COPY.preludePoints.map((point) => (
-                                    <li key={point}>{point}</li>
-                                ))}
-                            </ul>
-                        </div>
-
-                        <div className="prelude__stage">
-                            <button
-                                type="button"
-                                className={heroClass}
-                                aria-label={VIEWER_COPY.enterLive}
-                                onPointerEnter={() => setHeroTease(true)}
-                                onPointerLeave={() => setHeroTease(false)}
-                                onFocus={() => setHeroTease(true)}
-                                onBlur={() => setHeroTease(false)}
-                                onClick={enterLive}
-                            >
-                                <img
-                                    className="prelude__image"
-                                    src={POSTER}
-                                    alt={VIEWER_COPY.posterAlt}
-                                    draggable={false}
-                                />
-                                <span className="prelude__veil" aria-hidden="true" />
-                                <span className="prelude__target" aria-hidden="true">
-                                    <span className="prelude__target-ring" />
-                                    <span className="prelude__target-core" />
-                                </span>
-                            </button>
-                            <p className="prelude__hint viewer-copy">{VIEWER_COPY.preludeHint}</p>
+                        <div className="prelude__inner">
+                            <div className="prelude__story viewer-copy">
+                                <p className="prelude__lead">{VIEWER_COPY.preludeLead}</p>
+                                <ul className="prelude__points">
+                                    {VIEWER_COPY.preludePoints.map((point) => (
+                                        <li key={point}>{point}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <PreludeHeroButton onActivate={enterLive} />
                         </div>
                     </article>
                 ) : null}
