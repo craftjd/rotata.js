@@ -1,7 +1,10 @@
 @import '@fontsource/flow-block/latin-400.css';
 
 .launch__wireframe,
-.launch__wireframe :where(span, p) {
+.launch__wireframe :where(span, p, li, h1) {
     font-family: 'Flow Block', system-ui, sans-serif;
     font-synthesis: none;
+    font-size: clamp(1.02rem, 2.1vw, 1.28rem);
+    line-height: 1.35;
+    color: color-mix(in oklab, #1d1d1f 58%, #8e8e93);
 }
