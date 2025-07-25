@@ -70,6 +70,7 @@ export function DemoPage() {
     }, []);
 
     const onReady = useCallback(() => {
+        setLoadPercent(100);
         setPhase('ready');
     }, []);
 
@@ -83,7 +84,10 @@ export function DemoPage() {
         }
         setLive(true);
         setPhase('loading');
+        setLoadPercent(0);
     }, [capable]);
+
+    const showBadge = live && (loadPercent >= 100 || phase === 'ready');
 
     const rootClass = [
         'demo',
@@ -109,26 +113,47 @@ export function DemoPage() {
             </p>
 
             <div className="launch-shell">
-                {!embed && !live ? (
-                    <header className="launch-band">
-                        <span className="viewer-copy launch-band__label">{VIEWER_COPY.bandLabel}</span>
-                        <p className="viewer-copy launch-band__title">{VIEWER_COPY.hintIdle}</p>
-                        <p className="viewer-copy launch-band__note">{VIEWER_COPY.hmNote}</p>
-                    </header>
-                ) : null}
-
                 {!live && !embed ? (
                     <article className="prelude" id="device-view">
-                        <div className="prelude__scene">
-                            <h1 className="prelude__title">{VIEWER_COPY.preludeTitle}</h1>
-                            <ul className="prelude__tags" aria-label="Technologies">
-                                {VIEWER_COPY.preludeTags.map((tag) => (
-                                    <li key={tag}>{tag}</li>
-                                ))}
-                            </ul>
-                            <PreludeHeroButton onActivate={enterLive} />
-                            <p className="prelude__description">{VIEWER_COPY.preludeDescription}</p>
+                        <div className="prelude__viewport">
+                            <div className="prelude__scene">
+                                <div className="prelude__headline">
+                                    <h1 className="prelude__title">{VIEWER_COPY.preludeTitle}</h1>
+                                    <p className="prelude__subtitle">{VIEWER_COPY.preludeSubtitle}</p>
+                                </div>
+
+                                <ul className="prelude__tags" aria-label="Technologies">
+                                    {VIEWER_COPY.preludeTags.map((tag) => (
+                                        <li key={tag}>{tag}</li>
+                                    ))}
+                                </ul>
+
+                                <PreludeHeroButton onActivate={enterLive} />
+
+                                <aside className="prelude__aside">
+                                    <p className="prelude__description">{VIEWER_COPY.preludeDescription}</p>
+                                    <ul className="prelude__brags">
+                                        {VIEWER_COPY.preludeBrags.map((line) => (
+                                            <li key={line}>{line}</li>
+                                        ))}
+                                    </ul>
+                                </aside>
+                            </div>
                         </div>
+
+                        <footer className="prelude__footer" aria-label={A11Y.developerFooter}>
+                            <p className="prelude__footer-name">{VIEWER_COPY.footerName}</p>
+                            <p className="prelude__footer-role">{VIEWER_COPY.footerRole}</p>
+                            <p className="prelude__footer-location">{VIEWER_COPY.footerLocation}</p>
+                            <a
+                                className="prelude__footer-link"
+                                href={VIEWER_COPY.footerLinkedIn}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                {VIEWER_COPY.footerLinkedInLabel}
+                            </a>
+                        </footer>
                     </article>
                 ) : null}
 
@@ -200,21 +225,39 @@ export function DemoPage() {
                                         />
                                     )}
 
-                                    {phase === 'ready' ? (
-                                        <span className="immersive__badge viewer-copy">{VIEWER_COPY.badgeReady}</span>
+                                    {live ? (
+                                        <span
+                                            className={[
+                                                'immersive__badge',
+                                                'viewer-copy',
+                                                showBadge ? 'immersive__badge--on' : ''
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' ')}
+                                        >
+                                            {VIEWER_COPY.badgeReady}
+                                        </span>
                                     ) : null}
                                 </div>
 
                                 {!embed ? (
-                                    <aside className="immersive__story launch__wireframe" aria-hidden="true">
+                                    <aside className="immersive__story launch__wireframe">
+                                        <p className="immersive__brand">{PLACEHOLDER.brand}</p>
                                         <p className="immersive__kicker">{PLACEHOLDER.kicker}</p>
-                                        <h1 className="immersive__title">{PLACEHOLDER.title}</h1>
+                                        <h2 className="immersive__title">{PLACEHOLDER.title}</h2>
                                         <p className="immersive__price">{PLACEHOLDER.price}</p>
                                         <ul className="immersive__chips">
                                             {PLACEHOLDER.highlights.map((chip) => (
                                                 <li key={chip}>{chip}</li>
                                             ))}
                                         </ul>
+                                        {PLACEHOLDER.detailLines.map((line) => (
+                                            <p key={line} className="immersive__line">
+                                                {line}
+                                            </p>
+                                        ))}
+                                        <p className="immersive__meta">{PLACEHOLDER.shipping}</p>
+                                        <p className="immersive__meta immersive__meta--care">{PLACEHOLDER.care}</p>
                                     </aside>
                                 ) : null}
                             </div>
