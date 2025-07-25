@@ -42,95 +42,74 @@ html:has(.demo-future) body {
     gap: 0;
 }
 
-/* Dev band — prelude only */
-.demo-future .launch-band {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.35rem 0.85rem;
-    align-items: baseline;
-    padding: 0.1rem 0.35rem 0.15rem;
-}
-
-@media (min-width: 52rem) {
-    .demo-future .launch-band {
-        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
-        gap: 0.5rem 1.25rem;
-    }
-
-    .demo-future .launch-band__title {
-        grid-column: 2;
-    }
-
-    .demo-future .launch-band__note {
-        grid-column: 3;
-        text-align: right;
-    }
-}
-
-.demo-future .launch-band__label {
-    padding: 0.2rem 0.55rem;
-    font-size: 0.625rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--launch-muted);
-    background: color-mix(in oklab, #fff 55%, var(--body-bg) 45%);
-    border-radius: 999px;
-}
-
-.demo-future .launch-band__title {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.45;
-}
-
-.demo-future .launch-band__note {
-    margin: 0;
-    font-size: 0.75rem;
-    line-height: 1.45;
-    color: var(--launch-muted);
-}
-
 /* ——— Prelude editorial scene ——— */
+
+.demo-future.demo--prelude .launch-shell {
+    padding: 0;
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+}
 
 .demo-future .prelude {
     flex: 1;
     min-height: 0;
     display: flex;
+    flex-direction: column;
     overflow-y: auto;
     overscroll-behavior: contain;
 }
 
-.demo-future .prelude__scene {
-    position: relative;
-    flex: 1;
-    width: 100%;
-    max-width: 76rem;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(17rem, 34rem) minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
+.demo-future .prelude__viewport {
+    flex: none;
+    min-height: 100dvh;
+    display: flex;
     align-items: center;
-    justify-items: center;
-    gap: 0 1.25rem;
-    padding: clamp(2.5vh, 7vh, 10vh) 1rem clamp(1.5rem, 4vh, 2.5rem);
-    min-height: min(84vh, 54rem);
+    justify-content: center;
+    padding: clamp(0.75rem, 2vh, 1.25rem) 1rem;
+    overflow: hidden;
 }
 
-.demo-future .prelude__title {
+.demo-future .prelude__scene {
+    position: relative;
+    width: 100%;
+    max-width: 78rem;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 40rem) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: 0 1rem;
+}
+
+.demo-future .prelude__headline {
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
     align-self: end;
-    margin: 0 0 -1.5rem 0.35rem;
+    margin: 0 0 -1.25rem 0.5rem;
+    z-index: 2;
+}
+
+.demo-future .prelude__title {
+    margin: 0;
     font-family: var(--font-display);
     font-size: clamp(2.65rem, 6.8vw, 4.35rem);
     font-weight: 600;
     letter-spacing: -0.048em;
     line-height: 0.92;
     color: var(--launch-ink);
-    z-index: 2;
+}
+
+.demo-future .prelude__subtitle {
+    margin: 0.45rem 0 0;
+    max-width: 22ch;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--launch-muted);
 }
 
 .demo-future .prelude__tags {
@@ -138,7 +117,7 @@ html:has(.demo-future) body {
     grid-row: 1;
     justify-self: end;
     align-self: end;
-    margin: 0 0.15rem -1rem 0;
+    margin: 0 0.85rem -1rem 0;
     padding: 0;
     list-style: none;
     display: flex;
@@ -160,21 +139,25 @@ html:has(.demo-future) body {
 .demo-future .prelude__pedestal {
     grid-column: 1 / -1;
     grid-row: 2;
-    width: min(100%, 36rem);
-    transform: scale(1.09);
-    filter: drop-shadow(0 32px 56px color-mix(in oklab, var(--launch-ink) 7%, transparent));
+    width: min(100%, 44rem);
+    transform: scale(1.12);
+    filter: drop-shadow(0 36px 64px color-mix(in oklab, var(--launch-ink) 6%, transparent));
     z-index: 1;
 }
 
 .demo-future .prelude__glow {
-    padding: clamp(1.85rem, 7.5vw, 3.35rem) clamp(1.6rem, 6.5vw, 2.85rem);
+    position: relative;
+    padding: clamp(2.75rem, 11vw, 5rem) clamp(2.25rem, 10vw, 4.5rem);
     background-color: var(--body-bg);
     background-image: radial-gradient(
-        ellipse 92% 84% at 50% 50%,
+        ellipse 98% 92% at 50% 48%,
         #ffffff 0%,
-        #ffffff 45%,
-        rgba(255, 255, 255, 0.52) 58%,
-        rgba(255, 255, 255, 0) 76%
+        #ffffff 32%,
+        #ffffff 46%,
+        color-mix(in oklab, #ffffff 92%, var(--body-bg) 8%) 58%,
+        color-mix(in oklab, #ffffff 65%, var(--body-bg) 35%) 72%,
+        color-mix(in oklab, #ffffff 28%, var(--body-bg) 72%) 84%,
+        var(--body-bg) 100%
     );
 }
 
@@ -189,22 +172,58 @@ html:has(.demo-future) body {
     background: transparent;
 }
 
+.demo-future .prelude__hero::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 0;
+    width: 108%;
+    height: 118%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse 88% 82% at 50% 50%,
+        #ffffff 0%,
+        #ffffff 48%,
+        rgba(255, 255, 255, 0.75) 68%,
+        rgba(255, 255, 255, 0) 100%
+    );
+}
+
 .demo-future .prelude__hero--active .prelude__target-ring {
     border-width: 2px;
     border-color: color-mix(in oklab, var(--launch-accent) 88%, transparent);
 }
 
 .demo-future .prelude__image {
+    position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
     max-height: min(44vh, 24rem);
     margin: 0 auto;
     object-fit: contain;
     object-position: center;
+    -webkit-mask-image: radial-gradient(
+        ellipse 98% 94% at 50% 50%,
+        #000 70%,
+        #000 84%,
+        rgba(0, 0, 0, 0.45) 94%,
+        transparent 100%
+    );
+    mask-image: radial-gradient(
+        ellipse 98% 94% at 50% 50%,
+        #000 70%,
+        #000 84%,
+        rgba(0, 0, 0, 0.45) 94%,
+        transparent 100%
+    );
 }
 
 .demo-future .prelude__target {
     position: absolute;
+    z-index: 2;
     width: 2.5rem;
     height: 2.5rem;
     pointer-events: none;
@@ -250,17 +269,68 @@ html:has(.demo-future) body {
     transform: translateY(0);
 }
 
+.demo-future .prelude__aside {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+    align-self: center;
+    margin: 0 clamp(2.25rem, 5vw, 3.5rem) 0 0;
+    max-width: 30ch;
+    z-index: 2;
+}
+
 .demo-future .prelude__description {
-    grid-column: 2;
-    grid-row: 3;
-    justify-self: start;
-    margin: 1.35rem 0 0 0.15rem;
-    max-width: 34ch;
+    margin: 0;
     font-size: 0.9375rem;
     font-weight: 400;
     line-height: 1.65;
     color: var(--launch-muted);
-    z-index: 2;
+}
+
+.demo-future .prelude__brags {
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--launch-muted) 95%, var(--launch-ink));
+}
+
+.demo-future .prelude__footer {
+    flex-shrink: 0;
+    padding: 2.5rem 1.25rem 3rem;
+    max-width: 28rem;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--launch-muted);
+    border-top: 1px solid color-mix(in oklab, var(--launch-ink) 6%, var(--body-bg));
+}
+
+.demo-future .prelude__footer-name {
+    margin: 0;
+    font-weight: 600;
+    color: var(--launch-ink);
+}
+
+.demo-future .prelude__footer-role,
+.demo-future .prelude__footer-location {
+    margin: 0.2rem 0 0;
+}
+
+.demo-future .prelude__footer-link {
+    display: inline-block;
+    margin-top: 0.55rem;
+    color: var(--launch-muted);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.demo-future .prelude__footer-link:hover {
+    color: var(--launch-ink);
 }
 
 .demo-future .prelude__hero:focus-visible {
@@ -269,19 +339,25 @@ html:has(.demo-future) body {
 }
 
 @media (max-width: 47.99rem) {
+    .demo-future .prelude__viewport {
+        min-height: 100dvh;
+        align-items: center;
+    }
+
     .demo-future .prelude__scene {
         grid-template-columns: 1fr 1fr;
         grid-template-rows: auto auto auto;
-        min-height: auto;
-        padding-top: 1.25rem;
-        align-content: start;
+        align-content: center;
     }
 
-    .demo-future .prelude__title {
+    .demo-future .prelude__headline {
         grid-column: 1;
         grid-row: 1;
         margin: 0;
         align-self: start;
+    }
+
+    .demo-future .prelude__title {
         font-size: clamp(2.1rem, 11vw, 2.65rem);
     }
 
@@ -295,15 +371,16 @@ html:has(.demo-future) body {
     .demo-future .prelude__pedestal {
         grid-column: 1 / -1;
         grid-row: 2;
-        transform: scale(1.05);
-        margin-top: 0.75rem;
+        transform: scale(1.06);
+        margin-top: 0.5rem;
     }
 
-    .demo-future .prelude__description {
+    .demo-future .prelude__aside {
         grid-column: 1 / -1;
         grid-row: 3;
-        margin: 1rem 0 0 0.4rem;
-        max-width: 30ch;
+        justify-self: start;
+        margin: 0.85rem 0 0 0.45rem;
+        max-width: 32ch;
     }
 }
 
@@ -329,7 +406,7 @@ html:has(.demo-future) body {
     flex-direction: column;
     font-family: var(--font-display);
     background: #fff;
-    animation: immersive-enter 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: immersive-enter 340ms ease-out;
 }
 
 .demo-future.demo--phone-frame .immersive {
@@ -346,42 +423,49 @@ html:has(.demo-future) body {
 
 @keyframes immersive-enter {
     from {
-        opacity: 0.9;
-        transform: scale(0.988);
+        opacity: 0;
     }
 
     to {
         opacity: 1;
-        transform: scale(1);
     }
 }
 
 @keyframes immersive-enter-phone {
     from {
-        opacity: 0.92;
-        transform: translateX(-50%) scale(0.99);
+        opacity: 0;
+        transform: translateX(-50%);
     }
 
     to {
         opacity: 1;
-        transform: translateX(-50%) scale(1);
+        transform: translateX(-50%);
     }
 }
 
 .demo-future .immersive__chrome {
     flex-shrink: 0;
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.55rem 0.75rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0.65rem;
     background: var(--body-bg);
     border-bottom: 1px solid color-mix(in oklab, var(--launch-ink) 6%, var(--body-bg));
 }
 
 .demo-future .immersive__back {
-    padding: 0.45rem 0.7rem;
-    font-size: 0.8125rem;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.demo-future .immersive__back {
+    padding: 0.4rem 0.55rem;
+    font-size: 0.75rem;
     font-weight: 500;
     color: var(--launch-ink);
     background: transparent;
@@ -396,17 +480,20 @@ html:has(.demo-future) body {
 
 .demo-future .immersive__dock {
     display: inline-flex;
-    gap: 0.15rem;
-    padding: 0.15rem;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+    gap: 0.1rem;
+    padding: 0.12rem;
     background: color-mix(in oklab, #fff 65%, var(--body-bg));
     border-radius: 999px;
 }
 
 .demo-future .immersive__dock-btn {
-    padding: 0.35rem 0.7rem;
+    padding: 0.32rem 0.55rem;
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     font-weight: 500;
+    white-space: nowrap;
     color: var(--launch-muted);
     background: transparent;
     border: 0;
@@ -498,6 +585,42 @@ html:has(.demo-future) body {
     background: color-mix(in oklab, #fff 92%, var(--body-bg));
     border-radius: 999px;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 80ms ease-out;
+}
+
+.demo-future .immersive__badge--on {
+    opacity: 1;
+    transition: none;
+}
+
+.demo-future .immersive__story.launch__wireframe,
+.demo-future .immersive__story.launch__wireframe :where(p, li, h2) {
+    font-family: 'Flow Block', system-ui, sans-serif;
+}
+
+.demo-future .immersive__brand {
+    margin: 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.demo-future .immersive__line {
+    margin: 0;
+    max-width: 32ch;
+    line-height: 1.45;
+}
+
+.demo-future .immersive__meta {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: color-mix(in oklab, #1d1d1f 50%, #8e8e93);
+}
+
+.demo-future .immersive__meta--care {
+    margin-top: 0.25rem;
 }
 
 .demo-future .immersive__kicker {
@@ -570,7 +693,6 @@ html:has(.demo-future) body {
     opacity: 0.4;
 }
 
-.demo-future.launch--embed .launch-band,
 .demo-future.launch--embed .prelude {
     display: none;
 }
