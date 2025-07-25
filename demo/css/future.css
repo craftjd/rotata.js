@@ -1,23 +1,30 @@
-/* Prelude (demo pitch + static frame) ↔ immersive live site — two states only */
-
-html:has(.demo-future) body {
-    background: #f5f5f7;
-    color: #1d1d1f;
-}
-
-.demo-shell:has(.demo-future) {
-    background: #f5f5f7;
-}
+/* Prelude (editorial pedestal) ↔ immersive product page */
 
 .demo-future.launch {
+    --body-bg: #f7f6f3;
     --launch-ink: #1d1d1f;
     --launch-muted: #6e6e73;
-    --launch-exterior: #f5f5f7;
+    --launch-exterior: var(--body-bg);
     --launch-accent: #2da88a;
     --launch-accent-soft: #d9ece6;
     --launch-band: clamp(0.35rem, 0.9vw, 0.55rem);
+    font-family: var(--font-display);
     min-height: 100dvh;
-    background: var(--launch-exterior);
+    background: var(--body-bg);
+    color: var(--launch-ink);
+}
+
+html:has(.demo-future) body {
+    background: var(--body-bg);
+    color: var(--launch-ink);
+}
+
+.demo-shell:has(.demo-future) {
+    background: var(--body-bg);
+}
+
+.demo-future .viewer-copy {
+    font-family: var(--font-display);
 }
 
 .demo-future .launch-shell {
@@ -41,7 +48,7 @@ html:has(.demo-future) body {
     grid-template-columns: auto 1fr;
     gap: 0.35rem 0.85rem;
     align-items: baseline;
-    padding: 0.15rem 0.35rem 0.2rem;
+    padding: 0.1rem 0.35rem 0.15rem;
 }
 
 @media (min-width: 52rem) {
@@ -62,19 +69,19 @@ html:has(.demo-future) body {
 
 .demo-future .launch-band__label {
     padding: 0.2rem 0.55rem;
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 600;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--launch-muted);
-    background: color-mix(in oklab, #fff 88%, var(--launch-exterior) 12%);
+    background: color-mix(in oklab, #fff 55%, var(--body-bg) 45%);
     border-radius: 999px;
 }
 
 .demo-future .launch-band__title {
     margin: 0;
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.45;
 }
 
@@ -85,70 +92,89 @@ html:has(.demo-future) body {
     color: var(--launch-muted);
 }
 
-/* ——— Prelude ——— */
+/* ——— Prelude editorial scene ——— */
 
 .demo-future .prelude {
     flex: 1;
     min-height: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
     overflow-y: auto;
-    padding: 0.35rem 0.5rem 1rem;
+    overscroll-behavior: contain;
 }
 
-.demo-future .prelude__inner {
-    width: min(100%, 42rem);
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: clamp(1.35rem, 4vh, 2rem);
-}
-
-.demo-future .prelude__story {
-    display: flex;
-    flex-direction: column;
-    gap: 0.7rem;
-    text-align: left;
-}
-
-.demo-future .prelude__lead {
-    margin: 0;
-    font-size: clamp(1.35rem, 3.2vw, 1.95rem);
-    font-weight: 600;
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-    max-width: 30ch;
-}
-
-.demo-future .prelude__points {
-    margin: 0;
-    padding-left: 1.1rem;
+.demo-future .prelude__scene {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
     display: grid;
-    gap: 0.35rem;
-    font-size: 0.875rem;
-    line-height: 1.45;
-    color: var(--launch-muted);
-    max-width: 36ch;
-}
-
-.demo-future .prelude__stage {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr) minmax(17rem, 34rem) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
     align-items: center;
-    gap: 0.55rem;
-    width: 100%;
+    justify-items: center;
+    gap: 0 1.25rem;
+    padding: clamp(2.5vh, 7vh, 10vh) 1rem clamp(1.5rem, 4vh, 2.5rem);
+    min-height: min(84vh, 54rem);
 }
 
-.demo-future .prelude__field {
-    width: 100%;
-    padding: clamp(1.35rem, 6vw, 2.75rem);
-    background: radial-gradient(
-        ellipse 125% 118% at 50% 48%,
+.demo-future .prelude__title {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    align-self: end;
+    margin: 0 0 -1.5rem 0.35rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.65rem, 6.8vw, 4.35rem);
+    font-weight: 600;
+    letter-spacing: -0.048em;
+    line-height: 0.92;
+    color: var(--launch-ink);
+    z-index: 2;
+}
+
+.demo-future .prelude__tags {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: end;
+    margin: 0 0.15rem -1rem 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem 0.55rem;
+    z-index: 2;
+}
+
+.demo-future .prelude__tags li {
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-variant: all-small-caps;
+    color: color-mix(in oklab, var(--launch-muted) 92%, var(--launch-ink));
+}
+
+.demo-future .prelude__pedestal {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: min(100%, 36rem);
+    transform: scale(1.09);
+    filter: drop-shadow(0 32px 56px color-mix(in oklab, var(--launch-ink) 7%, transparent));
+    z-index: 1;
+}
+
+.demo-future .prelude__glow {
+    padding: clamp(1.85rem, 7.5vw, 3.35rem) clamp(1.6rem, 6.5vw, 2.85rem);
+    background-color: var(--body-bg);
+    background-image: radial-gradient(
+        ellipse 92% 84% at 50% 50%,
         #ffffff 0%,
-        #f3f3f6 38%,
-        #e8e8ed 62%,
-        var(--launch-exterior) 100%
+        #ffffff 45%,
+        rgba(255, 255, 255, 0.52) 58%,
+        rgba(255, 255, 255, 0) 76%
     );
 }
 
@@ -161,18 +187,17 @@ html:has(.demo-future) body {
     border: 0;
     cursor: pointer;
     background: transparent;
-    overflow: visible;
 }
 
 .demo-future .prelude__hero--active .prelude__target-ring {
-    border-color: color-mix(in oklab, var(--launch-accent) 90%, transparent);
     border-width: 2px;
+    border-color: color-mix(in oklab, var(--launch-accent) 88%, transparent);
 }
 
 .demo-future .prelude__image {
     display: block;
     width: 100%;
-    max-height: min(46vh, 25rem);
+    max-height: min(44vh, 24rem);
     margin: 0 auto;
     object-fit: contain;
     object-position: center;
@@ -180,43 +205,43 @@ html:has(.demo-future) body {
 
 .demo-future .prelude__target {
     position: absolute;
-    width: 2.65rem;
-    height: 2.65rem;
+    width: 2.5rem;
+    height: 2.5rem;
     pointer-events: none;
     transition:
-        left 100ms linear,
-        top 100ms linear,
-        transform 100ms linear;
-    will-change: transform, left, top;
+        left 160ms ease-out,
+        top 160ms ease-out,
+        transform 160ms ease-out;
 }
 
 .demo-future .prelude__target-ring {
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1px solid color-mix(in oklab, var(--launch-accent) 62%, transparent);
-    transition: border-color 180ms ease, border-width 180ms ease;
+    border: 1px solid color-mix(in oklab, var(--launch-accent) 58%, transparent);
+    transition: border-color 200ms ease, border-width 200ms ease;
 }
 
 .demo-future .prelude__target-core {
     position: absolute;
-    inset: 0.7rem;
+    inset: 0.68rem;
     border-radius: 50%;
-    background: color-mix(in oklab, var(--launch-accent) 92%, #fff);
-    box-shadow: 0 0 0 5px color-mix(in oklab, var(--launch-accent) 16%, transparent);
+    background: color-mix(in oklab, var(--launch-accent) 90%, #fff);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--launch-accent) 14%, transparent);
 }
 
 .demo-future .prelude__hint {
-    margin: 0;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    margin: 0.65rem 0 0;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     color: var(--launch-muted);
     opacity: 0;
-    transform: translateY(0.2rem);
+    transform: translateY(0.15rem);
     transition:
-        opacity 200ms ease,
-        transform 200ms ease;
+        opacity 220ms ease,
+        transform 220ms ease;
     pointer-events: none;
 }
 
@@ -225,12 +250,64 @@ html:has(.demo-future) body {
     transform: translateY(0);
 }
 
-.demo-future .prelude__hero:focus-visible {
-    outline: 2px solid color-mix(in oklab, var(--launch-accent) 65%, #fff);
-    outline-offset: 6px;
+.demo-future .prelude__description {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: start;
+    margin: 1.35rem 0 0 0.15rem;
+    max-width: 34ch;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--launch-muted);
+    z-index: 2;
 }
 
-/* ——— Immersive (fullscreen) ——— */
+.demo-future .prelude__hero:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--launch-accent) 55%, #fff);
+    outline-offset: 8px;
+}
+
+@media (max-width: 47.99rem) {
+    .demo-future .prelude__scene {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto auto;
+        min-height: auto;
+        padding-top: 1.25rem;
+        align-content: start;
+    }
+
+    .demo-future .prelude__title {
+        grid-column: 1;
+        grid-row: 1;
+        margin: 0;
+        align-self: start;
+        font-size: clamp(2.1rem, 11vw, 2.65rem);
+    }
+
+    .demo-future .prelude__tags {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+        margin-bottom: 0;
+    }
+
+    .demo-future .prelude__pedestal {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        transform: scale(1.05);
+        margin-top: 0.75rem;
+    }
+
+    .demo-future .prelude__description {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        margin: 1rem 0 0 0.4rem;
+        max-width: 30ch;
+    }
+}
+
+/* ——— Immersive product page ——— */
 
 .demo-future .immersive__backdrop {
     position: fixed;
@@ -240,7 +317,7 @@ html:has(.demo-future) body {
     margin: 0;
     padding: 0;
     cursor: pointer;
-    background: color-mix(in oklab, #1d1d1f 22%, transparent);
+    background: color-mix(in oklab, var(--launch-ink) 18%, transparent);
 }
 
 .demo-future .immersive {
@@ -250,6 +327,7 @@ html:has(.demo-future) body {
     z-index: 41;
     display: flex;
     flex-direction: column;
+    font-family: var(--font-display);
     background: #fff;
     animation: immersive-enter 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -261,14 +339,15 @@ html:has(.demo-future) body {
     left: 50%;
     width: min(22.5rem, calc(100vw - 2rem));
     transform: translateX(-50%);
-    border-radius: 1.1rem;
-    box-shadow: 0 24px 64px color-mix(in oklab, #1d1d1f 18%, transparent);
+    border-radius: 1rem;
+    box-shadow: 0 28px 64px color-mix(in oklab, var(--launch-ink) 12%, transparent);
+    animation-name: immersive-enter-phone;
 }
 
 @keyframes immersive-enter {
     from {
-        opacity: 0.88;
-        transform: scale(0.985);
+        opacity: 0.9;
+        transform: scale(0.988);
     }
 
     to {
@@ -277,13 +356,9 @@ html:has(.demo-future) body {
     }
 }
 
-.demo-future.demo--phone-frame .immersive {
-    animation-name: immersive-enter-phone;
-}
-
 @keyframes immersive-enter-phone {
     from {
-        opacity: 0.9;
+        opacity: 0.92;
         transform: translateX(-50%) scale(0.99);
     }
 
@@ -300,14 +375,14 @@ html:has(.demo-future) body {
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.55rem 0.75rem;
-    background: color-mix(in oklab, #fff 92%, var(--launch-exterior) 8%);
-    border-bottom: 1px solid color-mix(in oklab, var(--launch-exterior) 65%, #000 4%);
+    background: var(--body-bg);
+    border-bottom: 1px solid color-mix(in oklab, var(--launch-ink) 6%, var(--body-bg));
 }
 
 .demo-future .immersive__back {
     padding: 0.45rem 0.7rem;
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--launch-ink);
     background: transparent;
     border: 0;
@@ -316,21 +391,22 @@ html:has(.demo-future) body {
 }
 
 .demo-future .immersive__back:hover {
-    background: color-mix(in oklab, var(--launch-exterior) 55%, #fff);
+    background: color-mix(in oklab, #fff 70%, var(--body-bg));
 }
 
 .demo-future .immersive__dock {
     display: inline-flex;
     gap: 0.15rem;
     padding: 0.15rem;
-    background: color-mix(in oklab, var(--launch-exterior) 45%, #fff);
+    background: color-mix(in oklab, #fff 65%, var(--body-bg));
     border-radius: 999px;
 }
 
 .demo-future .immersive__dock-btn {
     padding: 0.35rem 0.7rem;
+    font-family: var(--font-display);
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--launch-muted);
     background: transparent;
     border: 0;
@@ -348,15 +424,16 @@ html:has(.demo-future) body {
     min-height: 0;
     display: grid;
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(min(40vh, 22rem), 1fr) auto;
+    grid-template-rows: minmax(min(38vh, 20rem), 1fr) auto;
     overflow-x: hidden;
     overflow-y: auto;
+    background: #fff;
 }
 
 .demo-future .immersive__viewer {
     grid-row: 1;
     position: relative;
-    min-height: min(44vh, 24rem);
+    min-height: min(42vh, 22rem);
     display: flex;
     flex-direction: column;
     background: #fff;
@@ -364,12 +441,18 @@ html:has(.demo-future) body {
 
 .demo-future .immersive__story {
     grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.15rem 1.25rem 1.5rem;
+    background: var(--body-bg);
+    border-top: 1px solid color-mix(in oklab, var(--launch-ink) 5%, var(--body-bg));
 }
 
 @media (min-width: 56rem) {
     .demo-future:not(.demo--phone-frame) .immersive__body {
         grid-template-rows: 1fr;
-        grid-template-columns: minmax(0, 1.15fr) minmax(12rem, 0.85fr);
+        grid-template-columns: minmax(0, 1.18fr) minmax(14rem, 0.82fr);
         overflow: hidden;
     }
 
@@ -382,17 +465,17 @@ html:has(.demo-future) body {
     .demo-future:not(.demo--phone-frame) .immersive__story {
         grid-row: 1;
         grid-column: 2;
+        border-top: 0;
+        border-left: 1px solid color-mix(in oklab, var(--launch-ink) 5%, var(--body-bg));
+        padding: 1.5rem 1.35rem;
+        justify-content: flex-start;
+        overflow-y: auto;
     }
 }
 
 .demo-future.demo--phone-frame .immersive__body {
     grid-template-columns: 1fr;
     grid-template-rows: minmax(14rem, 1.05fr) auto;
-    overflow-y: auto;
-}
-
-.demo-future.demo--phone-frame .immersive__viewer {
-    min-height: min(46vh, 20rem);
 }
 
 .demo-future .immersive__viewer .demo__rotata,
@@ -409,52 +492,42 @@ html:has(.demo-future) body {
     left: 0.75rem;
     z-index: 9;
     padding: 0.38rem 0.72rem;
+    font-family: var(--font-display);
     font-size: 0.75rem;
-    font-weight: 600;
-    background: color-mix(in oklab, #fff 92%, var(--launch-accent-soft) 8%);
+    font-weight: 500;
+    background: color-mix(in oklab, #fff 92%, var(--body-bg));
     border-radius: 999px;
     pointer-events: none;
 }
 
-.demo-future .immersive__story {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem 1.1rem 1.25rem;
-    overflow-y: auto;
-    background: color-mix(in oklab, #fff 88%, var(--launch-exterior) 12%);
-}
-
-@media (min-width: 56rem) {
-    .demo-future .immersive__story {
-        padding: 1.35rem 1.25rem;
-        justify-content: center;
-    }
-}
-
 .demo-future .immersive__kicker {
     margin: 0;
+    font-size: clamp(1rem, 1.8vw, 1.12rem);
+    line-height: 1.2;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: clamp(0.95rem, 1.8vw, 1.1rem);
+    letter-spacing: 0.06em;
 }
 
 .demo-future .immersive__title {
     margin: 0;
-    font-size: clamp(1.35rem, 2.6vw, 1.85rem);
-    line-height: 1.1;
-    max-width: 14ch;
+    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+    line-height: 1.15;
+    max-width: none;
 }
 
 .demo-future .immersive__price {
     margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--launch-muted);
 }
 
 .demo-future .immersive__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    margin: 0;
+    gap: 0.4rem;
+    margin: 0.15rem 0 0;
     padding: 0;
     list-style: none;
 }
@@ -462,12 +535,12 @@ html:has(.demo-future) body {
 .demo-future .immersive__chips li {
     padding: 0.35rem 0.65rem;
     border-radius: 999px;
-    background: color-mix(in oklab, var(--launch-exterior) 40%, #fff);
-    font-size: clamp(0.95rem, 1.6vw, 1.05rem);
+    background: color-mix(in oklab, #fff 72%, var(--body-bg));
+    font-size: clamp(0.98rem, 1.5vw, 1.08rem);
 }
 
 .demo-future {
-    --demo-color-gray-200: #e8e8ed;
+    --demo-color-gray-200: #ebeae6;
     --demo-color-gray-600: #4d635e;
     --demo-rotata-bg: #ffffff;
     --demo-accent: var(--launch-accent);
@@ -516,6 +589,10 @@ html:has(.demo-future) body {
 
 @media (prefers-reduced-motion: reduce) {
     .demo-future .prelude__target {
+        transition: none;
+    }
+
+    .demo-future .prelude__hint {
         transition: none;
     }
 

@@ -4,6 +4,7 @@ import { DemoPage } from './DemoPage.js';
 import { DemoShell } from './DemoShell.js';
 import { isEmbedMode } from './embed.js';
 import '../css/reset.css';
+import '../css/fonts-inter.css';
 import '../css/placeholder-font.css';
 import '../css/demo.css';
 import '../css/launch.css';

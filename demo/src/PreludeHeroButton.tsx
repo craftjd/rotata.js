@@ -9,7 +9,7 @@ type TargetMotion = {
     scale: number;
 };
 
-const CENTER: TargetMotion = { left: '50%', top: '52%', scale: 1 };
+const CENTER: TargetMotion = { left: '50%', top: '50%', scale: 1 };
 
 export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
     const heroRef = useRef<HTMLButtonElement>(null);
@@ -29,16 +29,16 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
         const x = clientX - rect.left;
         const y = clientY - rect.top;
         const cx = rect.width * 0.5;
-        const cy = rect.height * 0.52;
+        const cy = rect.height * 0.5;
         const dx = x - cx;
         const dy = y - cy;
         const dist = Math.hypot(dx, dy);
-        const reach = Math.hypot(cx, cy) * 0.92;
+        const reach = Math.hypot(cx, cy) * 0.95;
         const proximity = 1 - Math.min(1, dist / reach);
-        const pull = 0.22 * proximity;
+        const pull = 0.12 * proximity;
         const tx = cx + dx * pull;
         const ty = cy + dy * pull;
-        const scale = 1 + proximity * 0.26;
+        const scale = 1 + proximity * 0.12;
 
         setTarget({
             left: `${(tx / rect.width) * 100}%`,
@@ -52,8 +52,8 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
     }, []);
 
     return (
-        <div className="prelude__stage">
-            <div className="prelude__field">
+        <div className="prelude__pedestal">
+            <div className="prelude__glow">
                 <button
                     ref={heroRef}
                     type="button"
@@ -93,9 +93,7 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
                 </button>
             </div>
             <p
-                className={['prelude__hint viewer-copy', active ? 'prelude__hint--visible' : '']
-                    .filter(Boolean)
-                    .join(' ')}
+                className={['prelude__hint', active ? 'prelude__hint--visible' : ''].filter(Boolean).join(' ')}
             >
                 {VIEWER_COPY.preludeHint}
             </p>

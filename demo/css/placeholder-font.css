@@ -4,7 +4,7 @@
 .launch__wireframe :where(span, p, li, h1) {
     font-family: 'Flow Block', system-ui, sans-serif;
     font-synthesis: none;
-    font-size: clamp(1.02rem, 2.1vw, 1.28rem);
-    line-height: 1.35;
-    color: color-mix(in oklab, #1d1d1f 58%, #8e8e93);
+    font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+    line-height: 1.38;
+    color: color-mix(in oklab, #1d1d1f 52%, #8e8e93);
 }

@@ -119,16 +119,15 @@ export function DemoPage() {
 
                 {!live && !embed ? (
                     <article className="prelude" id="device-view">
-                        <div className="prelude__inner">
-                            <div className="prelude__story viewer-copy">
-                                <p className="prelude__lead">{VIEWER_COPY.preludeLead}</p>
-                                <ul className="prelude__points">
-                                    {VIEWER_COPY.preludePoints.map((point) => (
-                                        <li key={point}>{point}</li>
-                                    ))}
-                                </ul>
-                            </div>
+                        <div className="prelude__scene">
+                            <h1 className="prelude__title">{VIEWER_COPY.preludeTitle}</h1>
+                            <ul className="prelude__tags" aria-label="Technologies">
+                                {VIEWER_COPY.preludeTags.map((tag) => (
+                                    <li key={tag}>{tag}</li>
+                                ))}
+                            </ul>
                             <PreludeHeroButton onActivate={enterLive} />
+                            <p className="prelude__description">{VIEWER_COPY.preludeDescription}</p>
                         </div>
                     </article>
                 ) : null}
