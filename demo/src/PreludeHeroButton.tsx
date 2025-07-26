@@ -72,12 +72,14 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
                     }}
                     onClick={onActivate}
                 >
-                    <img
-                        className="prelude__image"
-                        src={POSTER}
-                        alt={VIEWER_COPY.posterAlt}
-                        draggable={false}
-                    />
+                    <span className="prelude__media">
+                        <img
+                            className="prelude__image"
+                            src={POSTER}
+                            alt={VIEWER_COPY.posterAlt}
+                            draggable={false}
+                        />
+                    </span>
                     <span
                         className="prelude__target"
                         aria-hidden="true"
