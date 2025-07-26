@@ -64,32 +64,48 @@ html:has(.demo-future) body {
     flex: none;
     min-height: 100dvh;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
-    padding: clamp(0.75rem, 2vh, 1.25rem) 1rem;
+    padding: 0;
     overflow: hidden;
 }
 
 .demo-future .prelude__scene {
     position: relative;
+    flex: 1;
     width: 100%;
-    max-width: 78rem;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 40rem) minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    align-items: center;
-    justify-items: center;
-    gap: 0 1rem;
+    max-width: none;
+    margin: 0;
+    min-height: 100dvh;
+    padding: clamp(0.75rem, 2vh, 1.5rem) clamp(1rem, 4vw, 3rem);
+}
+
+.demo-future .prelude__scene::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            ellipse 76% 60% at 48% 50%,
+            #ffffff 0%,
+            #ffffff 36%,
+            color-mix(in oklab, #ffffff 88%, var(--body-bg) 12%) 50%,
+            color-mix(in oklab, #ffffff 58%, var(--body-bg) 42%) 66%,
+            color-mix(in oklab, #ffffff 24%, var(--body-bg) 76%) 80%,
+            var(--body-bg) 100%
+        ),
+        var(--body-bg);
 }
 
 .demo-future .prelude__headline {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: start;
-    align-self: end;
-    margin: 0 0 -1.25rem 0.5rem;
-    z-index: 2;
+    position: absolute;
+    z-index: 3;
+    left: clamp(1rem, 7vw, 11%);
+    top: clamp(1.25rem, 8vh, 10%);
+    max-width: min(18ch, 42vw);
+    pointer-events: none;
 }
 
 .demo-future .prelude__title {
@@ -103,62 +119,55 @@ html:has(.demo-future) body {
 }
 
 .demo-future .prelude__subtitle {
-    margin: 0.45rem 0 0;
-    max-width: 22ch;
-    font-size: 0.9375rem;
+    margin: 0.5rem 0 0;
+    max-width: 20ch;
+    font-size: clamp(0.8125rem, 1.35vw, 0.9375rem);
     font-weight: 500;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    color: var(--launch-muted);
+    line-height: 1.38;
+    letter-spacing: -0.012em;
+    color: color-mix(in oklab, var(--launch-muted) 88%, var(--launch-ink));
 }
 
 .demo-future .prelude__tags {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-    align-self: end;
-    margin: 0 0.85rem -1rem 0;
+    position: absolute;
+    z-index: 3;
+    right: clamp(1rem, 6vw, 10%);
+    top: clamp(1.5rem, 9vh, 11%);
+    margin: 0;
     padding: 0;
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 0.4rem 0.55rem;
-    z-index: 2;
+    gap: 0.35rem 0.4rem;
+    max-width: min(22rem, 40vw);
+    pointer-events: none;
 }
 
 .demo-future .prelude__tags li {
-    font-size: 0.625rem;
+    padding: 0.32rem 0.62rem;
+    font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    font-variant: all-small-caps;
-    color: color-mix(in oklab, var(--launch-muted) 92%, var(--launch-ink));
+    color: var(--launch-ink);
+    background: color-mix(in oklab, #ffffff 76%, var(--body-bg));
+    border: 1px solid color-mix(in oklab, var(--launch-ink) 9%, transparent);
+    border-radius: 999px;
+    box-shadow: 0 1px 0 color-mix(in oklab, #fff 65%, transparent);
 }
 
 .demo-future .prelude__pedestal {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: min(100%, 44rem);
-    transform: scale(1.12);
-    filter: drop-shadow(0 36px 64px color-mix(in oklab, var(--launch-ink) 6%, transparent));
+    position: relative;
     z-index: 1;
+    width: min(100%, 40rem);
+    margin: clamp(5.5rem, 18vh, 8rem) auto 0;
 }
 
 .demo-future .prelude__glow {
     position: relative;
-    padding: clamp(2.75rem, 11vw, 5rem) clamp(2.25rem, 10vw, 4.5rem);
-    background-color: var(--body-bg);
-    background-image: radial-gradient(
-        ellipse 98% 92% at 50% 48%,
-        #ffffff 0%,
-        #ffffff 32%,
-        #ffffff 46%,
-        color-mix(in oklab, #ffffff 92%, var(--body-bg) 8%) 58%,
-        color-mix(in oklab, #ffffff 65%, var(--body-bg) 35%) 72%,
-        color-mix(in oklab, #ffffff 28%, var(--body-bg) 72%) 84%,
-        var(--body-bg) 100%
-    );
+    padding: 0;
+    background: transparent;
 }
 
 .demo-future .prelude__hero {
@@ -172,23 +181,12 @@ html:has(.demo-future) body {
     background: transparent;
 }
 
-.demo-future .prelude__hero::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    z-index: 0;
-    width: 108%;
-    height: 118%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    background: radial-gradient(
-        ellipse 88% 82% at 50% 50%,
-        #ffffff 0%,
-        #ffffff 48%,
-        rgba(255, 255, 255, 0.75) 68%,
-        rgba(255, 255, 255, 0) 100%
-    );
+.demo-future .prelude__media {
+    display: block;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    line-height: 0;
 }
 
 .demo-future .prelude__hero--active .prelude__target-ring {
@@ -197,28 +195,14 @@ html:has(.demo-future) body {
 }
 
 .demo-future .prelude__image {
-    position: relative;
-    z-index: 1;
     display: block;
     width: 100%;
-    max-height: min(44vh, 24rem);
+    max-height: min(48vh, 26rem);
     margin: 0 auto;
     object-fit: contain;
     object-position: center;
-    -webkit-mask-image: radial-gradient(
-        ellipse 98% 94% at 50% 50%,
-        #000 70%,
-        #000 84%,
-        rgba(0, 0, 0, 0.45) 94%,
-        transparent 100%
-    );
-    mask-image: radial-gradient(
-        ellipse 98% 94% at 50% 50%,
-        #000 70%,
-        #000 84%,
-        rgba(0, 0, 0, 0.45) 94%,
-        transparent 100%
-    );
+    /* JPEG white → scene gradient; removes hard rectangular matting */
+    mix-blend-mode: multiply;
 }
 
 .demo-future .prelude__target {
@@ -270,32 +254,38 @@ html:has(.demo-future) body {
 }
 
 .demo-future .prelude__aside {
-    grid-column: 3;
-    grid-row: 2;
-    justify-self: end;
-    align-self: center;
-    margin: 0 clamp(2.25rem, 5vw, 3.5rem) 0 0;
-    max-width: 30ch;
-    z-index: 2;
+    position: absolute;
+    z-index: 3;
+    left: clamp(1rem, 8vw, 12%);
+    bottom: clamp(1.5rem, 10vh, 14%);
+    max-width: 17ch;
+    pointer-events: none;
 }
 
-.demo-future .prelude__description {
+.demo-future .prelude__facts {
     margin: 0;
-    font-size: 0.9375rem;
-    font-weight: 400;
-    line-height: 1.65;
+    padding: 0 0 0 0.7rem;
+    list-style: none;
+    display: grid;
+    gap: 0.38rem;
+    border-left: 2px solid color-mix(in oklab, var(--launch-accent) 42%, var(--body-bg));
+    font-size: 0.8125rem;
+    line-height: 1.42;
+    letter-spacing: -0.008em;
     color: var(--launch-muted);
 }
 
-.demo-future .prelude__brags {
-    margin: 0.85rem 0 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 0.45rem;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: color-mix(in oklab, var(--launch-muted) 95%, var(--launch-ink));
+.demo-future .prelude__facts li:first-child {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--launch-ink);
+}
+
+.demo-future .prelude__facts li:nth-child(2) {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    color: color-mix(in oklab, var(--launch-muted) 82%, var(--launch-ink));
 }
 
 .demo-future .prelude__footer {
@@ -339,22 +329,25 @@ html:has(.demo-future) body {
 }
 
 @media (max-width: 47.99rem) {
-    .demo-future .prelude__viewport {
-        min-height: 100dvh;
-        align-items: center;
+    .demo-future .prelude__scene {
+        padding: 0.65rem 0.85rem 1rem 0.5rem;
     }
 
-    .demo-future .prelude__scene {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: auto auto auto;
-        align-content: center;
+    .demo-future .prelude__scene::before {
+        background: radial-gradient(
+            ellipse 92% 62% at 46% 48%,
+            #ffffff 0%,
+            #ffffff 28%,
+            color-mix(in oklab, #ffffff 82%, var(--body-bg) 18%) 48%,
+            color-mix(in oklab, #ffffff 38%, var(--body-bg) 62%) 68%,
+            var(--body-bg) 100%
+        );
     }
 
     .demo-future .prelude__headline {
-        grid-column: 1;
-        grid-row: 1;
-        margin: 0;
-        align-self: start;
+        left: 0.4rem;
+        top: 0.65rem;
+        max-width: 56%;
     }
 
     .demo-future .prelude__title {
@@ -362,25 +355,42 @@ html:has(.demo-future) body {
     }
 
     .demo-future .prelude__tags {
-        grid-column: 2;
-        grid-row: 1;
-        align-self: start;
-        margin-bottom: 0;
+        right: 0.35rem;
+        top: 0.75rem;
+        max-width: 48%;
     }
 
     .demo-future .prelude__pedestal {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        transform: scale(1.06);
-        margin-top: 0.5rem;
+        width: min(100%, 22.5rem);
+        margin-top: clamp(4.75rem, 20vh, 6.5rem);
     }
 
     .demo-future .prelude__aside {
-        grid-column: 1 / -1;
-        grid-row: 3;
-        justify-self: start;
-        margin: 0.85rem 0 0 0.45rem;
-        max-width: 32ch;
+        left: 0.45rem;
+        right: auto;
+        bottom: clamp(1rem, 8vh, 2.5rem);
+        max-width: 19ch;
+    }
+}
+
+@media (min-width: 56rem) {
+    .demo-future .prelude__scene::before {
+        background: radial-gradient(
+            ellipse 68% 56% at 46% 50%,
+            #ffffff 0%,
+            #ffffff 32%,
+            color-mix(in oklab, #ffffff 88%, var(--body-bg) 12%) 48%,
+            color-mix(in oklab, #ffffff 55%, var(--body-bg) 45%) 64%,
+            color-mix(in oklab, #ffffff 18%, var(--body-bg) 82%) 80%,
+            var(--body-bg) 100%
+        );
+    }
+
+    .demo-future .prelude__aside {
+        left: auto;
+        right: clamp(1.25rem, 9vw, 13%);
+        bottom: clamp(2rem, 11vh, 15%);
+        max-width: 16ch;
     }
 }
 
