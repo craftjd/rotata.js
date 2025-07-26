@@ -117,6 +117,8 @@ export function DemoPage() {
                     <article className="prelude" id="device-view">
                         <div className="prelude__viewport">
                             <div className="prelude__scene">
+                                <PreludeHeroButton onActivate={enterLive} />
+
                                 <div className="prelude__headline">
                                     <h1 className="prelude__title">{VIEWER_COPY.preludeTitle}</h1>
                                     <p className="prelude__subtitle">{VIEWER_COPY.preludeSubtitle}</p>
@@ -128,12 +130,9 @@ export function DemoPage() {
                                     ))}
                                 </ul>
 
-                                <PreludeHeroButton onActivate={enterLive} />
-
                                 <aside className="prelude__aside">
-                                    <p className="prelude__description">{VIEWER_COPY.preludeDescription}</p>
-                                    <ul className="prelude__brags">
-                                        {VIEWER_COPY.preludeBrags.map((line) => (
+                                    <ul className="prelude__facts">
+                                        {VIEWER_COPY.preludePoints.map((line) => (
                                             <li key={line}>{line}</li>
                                         ))}
                                     </ul>
