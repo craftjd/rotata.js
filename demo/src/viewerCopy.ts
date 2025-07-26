@@ -12,14 +12,13 @@ export const VIEWER_COPY = {
     exitLive: 'Back to demo overview',
     a11yMarketing: 'Demo overview. Open the product image to enter the live interactive view.',
     preludeTitle: 'rotata.js',
-    preludeSubtitle: '360° viewer library for product pages',
+    preludeSubtitle: '360° viewer library with out-of-the-box react component',
     preludeTags: ['TypeScript', 'React', 'Vitest'] as const,
-    preludeDescription:
-        'A headless 360° viewer with a React wrapper, progressive frame loading, and a monorepo wired for npm run ci:full — built for white-background product photography.',
-    preludeBrags: [
-        '<Rotata /> is ~6.4 KB minified (~2 KB gzipped) — markup included, no SaaS embed script',
-        'Canvas rendering with prefetch control — you host assets, no per-spin vendor lock-in',
-        'Pointer-first UX with progressive load; core + React covered by Vitest in CI'
+    preludePoints: [
+        'A headless 360° viewer',
+        '~6.4 KB minified (~2 KB gzipped)',
+        'Pointer-first with support for mouse, touch, and pen',
+        'Vitest test suite for the core library and React wrapper'
     ] as const,
     preludeHint: 'Open interactive view',
     shellFull: 'Full width',
