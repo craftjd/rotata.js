@@ -1,9 +1,10 @@
 /* Prelude (editorial pedestal) ↔ immersive product page */
 
 .demo-future.launch {
-    --body-bg: #f7f6f3;
+    --body-bg: #f5f5f7;
     --launch-ink: #1d1d1f;
-    --launch-muted: #6e6e73;
+    --launch-muted: #86868b;
+    --launch-subtle: #aeaeb2;
     --launch-exterior: var(--body-bg);
     --launch-accent: #2da88a;
     --launch-accent-soft: #d9ece6;
@@ -88,12 +89,12 @@ html:has(.demo-future) body {
     pointer-events: none;
     background:
         radial-gradient(
-            ellipse 76% 60% at 48% 50%,
+            ellipse 82% 72% at 48% 54%,
             #ffffff 0%,
-            #ffffff 36%,
-            color-mix(in oklab, #ffffff 88%, var(--body-bg) 12%) 50%,
-            color-mix(in oklab, #ffffff 58%, var(--body-bg) 42%) 66%,
-            color-mix(in oklab, #ffffff 24%, var(--body-bg) 76%) 80%,
+            #ffffff 34%,
+            color-mix(in oklab, #ffffff 90%, var(--body-bg) 10%) 50%,
+            color-mix(in oklab, #ffffff 60%, var(--body-bg) 40%) 66%,
+            color-mix(in oklab, #ffffff 26%, var(--body-bg) 74%) 80%,
             var(--body-bg) 100%
         ),
         var(--body-bg);
@@ -116,16 +117,17 @@ html:has(.demo-future) body {
     letter-spacing: -0.048em;
     line-height: 0.92;
     color: var(--launch-ink);
+    white-space: nowrap;
 }
 
 .demo-future .prelude__subtitle {
     margin: 0.5rem 0 0;
-    max-width: 20ch;
+    max-width: 22ch;
     font-size: clamp(0.8125rem, 1.35vw, 0.9375rem);
     font-weight: 500;
     line-height: 1.38;
     letter-spacing: -0.012em;
-    color: color-mix(in oklab, var(--launch-muted) 88%, var(--launch-ink));
+    color: var(--launch-muted);
 }
 
 .demo-future .prelude__tags {
@@ -148,19 +150,18 @@ html:has(.demo-future) body {
     padding: 0.32rem 0.62rem;
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--launch-ink);
-    background: color-mix(in oklab, #ffffff 76%, var(--body-bg));
-    border: 1px solid color-mix(in oklab, var(--launch-ink) 9%, transparent);
+    color: color-mix(in oklab, var(--launch-ink) 82%, var(--launch-muted));
+    background: color-mix(in oklab, #ffffff 55%, var(--body-bg));
+    border: 1px solid color-mix(in oklab, var(--launch-ink) 5%, transparent);
     border-radius: 999px;
-    box-shadow: 0 1px 0 color-mix(in oklab, #fff 65%, transparent);
 }
 
 .demo-future .prelude__pedestal {
     position: relative;
     z-index: 1;
-    width: min(100%, 40rem);
+    width: min(100%, 46rem);
     margin: clamp(5.5rem, 18vh, 8rem) auto 0;
 }
 
@@ -187,6 +188,14 @@ html:has(.demo-future) body {
     z-index: 1;
     width: 100%;
     line-height: 0;
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.45) 2%,
+        #000 8%,
+        #000 100%
+    );
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 2%, #000 8%, #000 100%);
 }
 
 .demo-future .prelude__hero--active .prelude__target-ring {
@@ -197,7 +206,7 @@ html:has(.demo-future) body {
 .demo-future .prelude__image {
     display: block;
     width: 100%;
-    max-height: min(48vh, 26rem);
+    max-height: min(55.2vh, 29.9rem);
     margin: 0 auto;
     object-fit: contain;
     object-position: center;
@@ -258,19 +267,18 @@ html:has(.demo-future) body {
     z-index: 3;
     left: clamp(1rem, 8vw, 12%);
     bottom: clamp(1.5rem, 10vh, 14%);
-    max-width: 17ch;
+    max-width: 28ch;
     pointer-events: none;
 }
 
 .demo-future .prelude__facts {
     margin: 0;
-    padding: 0 0 0 0.7rem;
+    padding: 0;
     list-style: none;
     display: grid;
-    gap: 0.38rem;
-    border-left: 2px solid color-mix(in oklab, var(--launch-accent) 42%, var(--body-bg));
+    gap: 0.42rem;
     font-size: 0.8125rem;
-    line-height: 1.42;
+    line-height: 1.45;
     letter-spacing: -0.008em;
     color: var(--launch-muted);
 }
@@ -285,42 +293,63 @@ html:has(.demo-future) body {
 .demo-future .prelude__facts li:nth-child(2) {
     font-variant-numeric: tabular-nums;
     font-weight: 500;
-    color: color-mix(in oklab, var(--launch-muted) 82%, var(--launch-ink));
+    color: color-mix(in oklab, var(--launch-muted) 70%, var(--launch-ink));
 }
 
 .demo-future .prelude__footer {
     flex-shrink: 0;
-    padding: 2.5rem 1.25rem 3rem;
-    max-width: 28rem;
-    margin: 0 auto;
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 1.75rem clamp(1rem, 4vw, 3rem) 2.25rem;
+    margin: 0;
     font-size: 0.8125rem;
-    line-height: 1.55;
+    line-height: 1.45;
     color: var(--launch-muted);
-    border-top: 1px solid color-mix(in oklab, var(--launch-ink) 6%, var(--body-bg));
+    background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--body-bg) 88%, transparent),
+        var(--body-bg)
+    );
+}
+
+.demo-future .prelude__footer-primary {
+    min-width: min(100%, 14rem);
 }
 
 .demo-future .prelude__footer-name {
     margin: 0;
+    font-size: 0.875rem;
     font-weight: 600;
+    letter-spacing: -0.02em;
     color: var(--launch-ink);
 }
 
-.demo-future .prelude__footer-role,
-.demo-future .prelude__footer-location {
-    margin: 0.2rem 0 0;
+.demo-future .prelude__footer-meta {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--launch-subtle);
+}
+
+.demo-future .prelude__footer-dot {
+    margin: 0 0.35rem;
 }
 
 .demo-future .prelude__footer-link {
-    display: inline-block;
-    margin-top: 0.55rem;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 500;
     color: var(--launch-muted);
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
+    text-decoration: none;
 }
 
 .demo-future .prelude__footer-link:hover {
     color: var(--launch-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
 }
 
 .demo-future .prelude__hero:focus-visible {
@@ -361,7 +390,7 @@ html:has(.demo-future) body {
     }
 
     .demo-future .prelude__pedestal {
-        width: min(100%, 22.5rem);
+        width: min(100%, 25.9rem);
         margin-top: clamp(4.75rem, 20vh, 6.5rem);
     }
 
@@ -369,7 +398,7 @@ html:has(.demo-future) body {
         left: 0.45rem;
         right: auto;
         bottom: clamp(1rem, 8vh, 2.5rem);
-        max-width: 19ch;
+        max-width: 26ch;
     }
 }
 
@@ -390,7 +419,7 @@ html:has(.demo-future) body {
         left: auto;
         right: clamp(1.25rem, 9vw, 13%);
         bottom: clamp(2rem, 11vh, 15%);
-        max-width: 16ch;
+        max-width: 26ch;
     }
 }
 
