@@ -141,9 +141,16 @@ export function DemoPage() {
                         </div>
 
                         <footer className="prelude__footer" aria-label={A11Y.developerFooter}>
-                            <p className="prelude__footer-name">{VIEWER_COPY.footerName}</p>
-                            <p className="prelude__footer-role">{VIEWER_COPY.footerRole}</p>
-                            <p className="prelude__footer-location">{VIEWER_COPY.footerLocation}</p>
+                            <div className="prelude__footer-primary">
+                                <p className="prelude__footer-name">{VIEWER_COPY.footerName}</p>
+                                <p className="prelude__footer-meta">
+                                    <span>{VIEWER_COPY.footerRole}</span>
+                                    <span className="prelude__footer-dot" aria-hidden="true">
+                                        ·
+                                    </span>
+                                    <span>{VIEWER_COPY.footerLocation}</span>
+                                </p>
+                            </div>
                             <a
                                 className="prelude__footer-link"
                                 href={VIEWER_COPY.footerLinkedIn}
