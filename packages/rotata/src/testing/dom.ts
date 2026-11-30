@@ -2,10 +2,7 @@ import { vi } from 'vitest';
 
 /** Minimal browser surface for `createRotata` integration tests (happy-dom / jsdom). */
 export function installRotataDomMocks(): void {
-    vi.stubGlobal(
-        'devicePixelRatio',
-        1
-    );
+    vi.stubGlobal('devicePixelRatio', 1);
 
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
         return setTimeout(() => callback(performance.now()), 0) as unknown as number;
@@ -48,7 +45,9 @@ export function installRotataDomMocks(): void {
         drawImage: vi.fn()
     };
 
-    HTMLCanvasElement.prototype.getContext = vi.fn(() => ctx) as typeof HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = vi.fn(
+        () => ctx
+    ) as unknown as typeof HTMLCanvasElement.prototype.getContext;
 
     const rect = {
         width: 480,
@@ -62,9 +61,7 @@ export function installRotataDomMocks(): void {
         toJSON: () => ({})
     };
 
-    vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(
-        rect as DOMRect
-    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(rect as DOMRect);
 }
 
 export function createRotataMarkupRoot(): HTMLDivElement {

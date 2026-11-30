@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRotata } from './rotata.js';
-import { createRotataMarkupRoot, installRotataDomMocks } from './test/dom.js';
+import { createRotataMarkupRoot, installRotataDomMocks } from './testing/index.js';
 
 describe('createRotata', () => {
     beforeEach(() => {

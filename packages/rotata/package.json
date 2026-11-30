@@ -1,32 +1,38 @@
 {
-  "name": "rotata",
-  "version": "0.2.0",
-  "description": "360° product viewer — vanilla TypeScript core",
-  "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+    "name": "rotata",
+    "version": "0.2.0",
+    "description": "360° product viewer — vanilla TypeScript core",
+    "type": "module",
+    "main": "./dist/index.cjs",
+    "module": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js",
+            "require": "./dist/index.cjs"
+        },
+        "./browser": "./dist/browser.global.js",
+        "./testing": {
+            "types": "./dist/testing.d.ts",
+            "import": "./dist/testing.js",
+            "require": "./dist/testing.cjs"
+        }
     },
-    "./browser": "./dist/browser.global.js"
-  },
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest"
-  },
-  "sideEffects": false,
-  "devDependencies": {
-    "happy-dom": "^21.0.4",
-    "vitest": "^5.1.2"
-  }
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsup",
+        "dev": "tsup --watch",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
+        "test:watch": "vitest"
+    },
+    "sideEffects": false,
+    "devDependencies": {
+        "happy-dom": "^21.0.4",
+        "vitest": "^5.1.2"
+    }
 }

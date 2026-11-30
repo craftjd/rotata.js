@@ -16,5 +16,13 @@ export default defineConfig([
         sourcemap: true,
         outDir: 'dist',
         outExtension: () => ({ js: '.global.js' })
+    },
+    {
+        entry: { testing: 'src/testing/index.ts' },
+        format: ['esm', 'cjs'],
+        dts: true,
+        sourcemap: true,
+        outDir: 'dist',
+        external: ['vitest']
     }
 ]);
