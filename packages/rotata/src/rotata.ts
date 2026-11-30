@@ -72,7 +72,7 @@ class Rotata {
         isPlaying: boolean;
         lastEnableClickAt: number;
         activePointerId: number | null;
-    }
+    };
     lastDragDeltaAngle?: number;
     _onTick: (timestamp: number) => void;
 
@@ -87,9 +87,8 @@ class Rotata {
         this.toggler = toggler;
         this.imageContainer = qs(root, '.rotata__images');
         this.frames = [];
-        this.ctx = this.canvas && this.canvas.getContext
-            ? this.canvas.getContext('2d', { alpha: true })
-            : null;
+        this.ctx =
+            this.canvas && this.canvas.getContext ? this.canvas.getContext('2d', { alpha: true }) : null;
         this.animationId = null;
         this.orientationTimer = null;
         this.abort = new AbortController();
@@ -138,10 +137,7 @@ class Rotata {
             ...dataSettings,
             ...settings,
             imagePaths: settings.imagePaths,
-            loadConcurrency:
-                settings.loadConcurrency ??
-                dataSettings.loadConcurrency ??
-                getLoadConcurrency()
+            loadConcurrency: settings.loadConcurrency ?? dataSettings.loadConcurrency ?? getLoadConcurrency()
         };
         this.pixelsPerFrame = pixelsPerFrameFromSensitivity(this.settings.sensitivity ?? 8);
         this.autoplayStep = autoplayStepFromPlaySpeed(this.settings.playSpeed ?? 420);
@@ -157,7 +153,7 @@ class Rotata {
             isPlaying: false,
             lastEnableClickAt: 0,
             activePointerId: null
-        }
+        };
 
         this._onTick = this.tick.bind(this);
 
@@ -188,20 +184,27 @@ class Rotata {
 
     setLoadProgress(loaded: number, total: number): void {
         const percent = loadProgressPercent(loaded, total);
-        if (typeof this.settings.onLoadProgress === 'function') {
-            this.settings.onLoadProgress(percent, loaded, total);
-            return;
+        this.root.style.setProperty('--rotata-progress', `${percent}%`);
+
+        const loadValue = this.root.querySelector('.rotata__load-value');
+        if (loadValue) {
+            loadValue.textContent = `${percent}%`;
         }
-        var progress =
+
+        const progress =
+            this.root.querySelector('.rotata__progress[role="progressbar"]') ||
             this.root.querySelector('.rotata__progress') ||
             document.getElementById('rotata-progress');
         if (progress) {
-            var bar =
-                progress.querySelector('.rotata__progress-bar') ||
-                progress.firstElementChild;
+            progress.setAttribute('aria-valuenow', String(percent));
+            const bar = progress.querySelector('.rotata__progress-bar') || progress.firstElementChild;
             if (bar instanceof HTMLElement) {
-                bar.style.width = percent + '%';
+                bar.style.width = `${percent}%`;
             }
+        }
+
+        if (typeof this.settings.onLoadProgress === 'function') {
+            this.settings.onLoadProgress(percent, loaded, total);
         }
     }
 
@@ -213,7 +216,7 @@ class Rotata {
         if (typeof this.settings.beforeInit === 'function') {
             this.settings.beforeInit(this.root);
         }
-        this.setStatus('initiated');
+        this.setStatus('idle');
         addClass(this.root, 'rotata--idle');
         if (this.imageContainer) {
             this.imageContainer.setAttribute('aria-hidden', 'true');
@@ -291,7 +294,10 @@ class Rotata {
         return getFrameLayout(frame as HTMLImageElement, cw, ch);
     }
 
-    paintDrawable(frame: CanvasImageSource, layout: { dx: number; dy: number; dw: number; dh: number }): void {
+    paintDrawable(
+        frame: CanvasImageSource,
+        layout: { dx: number; dy: number; dw: number; dh: number }
+    ): void {
         this.ctx!.drawImage(frame, layout.dx, layout.dy, layout.dw, layout.dh);
     }
 
@@ -354,10 +360,7 @@ class Rotata {
         this.normalizeAngle();
         this.drawAngle(this.angle);
 
-        var shouldContinue =
-            this.isDragging ||
-            Math.abs(this.velocity) > 0.02 ||
-            this.properties.isPlaying;
+        var shouldContinue = this.isDragging || Math.abs(this.velocity) > 0.02 || this.properties.isPlaying;
 
         if (shouldContinue) {
             this.rafId = global.requestAnimationFrame(this._onTick);
@@ -401,6 +404,11 @@ class Rotata {
         this.velocity = 0;
         this.displayFrameIndex = -1;
         hide(this.toggler);
+        const poster = this.root.querySelector('.rotata__poster');
+        if (poster instanceof HTMLElement) {
+            poster.style.visibility = 'hidden';
+        }
+        this.canvas.setAttribute('aria-hidden', 'false');
         this.bindOrientation();
         this.drawAngle(0, true);
         this.attachListeners();
@@ -505,9 +513,7 @@ class Rotata {
     }
 
     isMobileBrowser() {
-        return /android|iphone|ipad|ipod|blackberry|iemobile|webos|opera mini/i.test(
-            navigator.userAgent
-        );
+        return /android|iphone|ipad|ipod|blackberry|iemobile|webos|opera mini/i.test(navigator.userAgent);
     }
 
     activate() {
@@ -566,13 +572,14 @@ class Rotata {
         const canvas = this.canvas;
 
         function noteFirstDrag() {
-            if (
-                !self.properties.hasBeenDragged &&
-                typeof self.settings.onFirstDrag === 'function'
-            ) {
-                self.settings.onFirstDrag(self.root);
+            if (self.properties.hasBeenDragged) {
+                return;
             }
             self.properties.hasBeenDragged = true;
+            addClass(self.root, 'rotata--dragged');
+            if (typeof self.settings.onFirstDrag === 'function') {
+                self.settings.onFirstDrag(self.root);
+            }
         }
 
         function handleDragMove(xPosition: number) {
@@ -640,7 +647,7 @@ class Rotata {
                 }
                 try {
                     canvas.releasePointerCapture(event.pointerId);
-                } catch (e) {
+                } catch {
                     /* noop */
                 }
             }

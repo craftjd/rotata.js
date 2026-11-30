@@ -17,12 +17,8 @@ export function autoplayStepFromPlaySpeed(playSpeed: number): number {
     return 1000 / Math.max(120, playSpeed) / 60;
 }
 
-export function deltaAngleFromDrag(
-    deltaX: number,
-    pixelsPerFrame: number,
-    maxStep = 3
-): number {
-    let deltaAngle = -deltaX / pixelsPerFrame;
+export function deltaAngleFromDrag(deltaX: number, pixelsPerFrame: number, maxStep = 3): number {
+    const deltaAngle = -deltaX / pixelsPerFrame;
     if (deltaAngle > maxStep) {
         return maxStep;
     }

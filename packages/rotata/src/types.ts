@@ -1,4 +1,4 @@
-export type RotataStatus = 'initiated' | 'loading' | 'ready' | string;
+export type RotataStatus = 'idle' | 'loading' | 'ready' | string;
 
 export interface RotataOptions {
     imagePaths: string[];
