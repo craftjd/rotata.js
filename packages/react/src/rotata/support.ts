@@ -1,16 +1,18 @@
-import { createRotata } from 'rotata';
-
-/** Mirrors vanilla demo capability check — safe to call in SSR (returns false without `document`). */
+/** Runtime checks for canvas-based 360° viewing (safe in SSR — returns false without `document`). */
 export function supportsRotata(): boolean {
     if (typeof document === 'undefined') {
         return false;
     }
-    return (
-        typeof createRotata === 'function' &&
-        typeof document.querySelector === 'function' &&
-        typeof JSON !== 'undefined' &&
-        typeof document.addEventListener === 'function' &&
-        'classList' in document.documentElement &&
-        typeof WeakMap === 'function'
-    );
+
+    const canvas = document.createElement('canvas');
+    if (typeof canvas.getContext !== 'function') {
+        return false;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        return false;
+    }
+
+    return typeof WeakMap === 'function' && typeof AbortController === 'function';
 }

@@ -1,0 +1,39 @@
+/**
+ * Default overlay chrome for RotataMarkup.
+ * Visibility follows BEM modifiers on the root (.rotata--idle | --loading | --ready | --dragged)
+ * set by createRotata — not React state.
+ */
+
+.rotata__progress-bar {
+    width: var(--rotata-progress, 0%);
+}
+
+.rotata__load {
+    display: none;
+}
+
+.rotata--loading .rotata__load {
+    display: flex;
+}
+
+.rotata__enable {
+    display: none;
+    pointer-events: auto;
+}
+
+.rotata--idle .rotata__enable {
+    display: flex;
+}
+
+.rotata--ready .rotata__poster {
+    visibility: hidden;
+}
+
+.rotata__hint {
+    opacity: 0.35;
+    transition: opacity 220ms ease;
+}
+
+.rotata--dragged .rotata__hint {
+    opacity: 1;
+}
