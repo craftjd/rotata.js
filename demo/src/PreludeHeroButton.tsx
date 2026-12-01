@@ -57,7 +57,9 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
                 <button
                     ref={heroRef}
                     type="button"
-                    className={['prelude__hero', active ? 'prelude__hero--active' : ''].filter(Boolean).join(' ')}
+                    className={['prelude__hero', active ? 'prelude__hero--active' : '']
+                        .filter(Boolean)
+                        .join(' ')}
                     aria-label={VIEWER_COPY.enterLive}
                     onPointerEnter={() => setActive(true)}
                     onPointerLeave={() => {
@@ -95,7 +97,9 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
                 </button>
             </div>
             <p
-                className={['prelude__hint', active ? 'prelude__hint--visible' : ''].filter(Boolean).join(' ')}
+                className={['prelude__hint', active ? 'prelude__hint--visible' : '']
+                    .filter(Boolean)
+                    .join(' ')}
             >
                 {VIEWER_COPY.preludeHint}
             </p>

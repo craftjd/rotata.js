@@ -180,7 +180,11 @@ export function DemoPage() {
                                     <button type="button" className="immersive__back" onClick={exitToPrelude}>
                                         {VIEWER_COPY.exitLive}
                                     </button>
-                                    <div className="immersive__dock" role="toolbar" aria-label={A11Y.previewToolbar}>
+                                    <div
+                                        className="immersive__dock"
+                                        role="toolbar"
+                                        aria-label={A11Y.previewToolbar}
+                                    >
                                         <button
                                             type="button"
                                             className={[
@@ -263,7 +267,9 @@ export function DemoPage() {
                                             </p>
                                         ))}
                                         <p className="immersive__meta">{PLACEHOLDER.shipping}</p>
-                                        <p className="immersive__meta immersive__meta--care">{PLACEHOLDER.care}</p>
+                                        <p className="immersive__meta immersive__meta--care">
+                                            {PLACEHOLDER.care}
+                                        </p>
                                     </aside>
                                 ) : null}
                             </div>

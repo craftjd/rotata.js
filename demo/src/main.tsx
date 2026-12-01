@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { DemoPage } from './DemoPage.js';
 import { DemoShell } from './DemoShell.js';
 import { isEmbedMode } from './embed.js';
+import '../../packages/react/styles/rotata-chrome.css';
 import '../css/reset.css';
 import '../css/fonts-inter.css';
 import '../css/placeholder-font.css';
