@@ -231,7 +231,9 @@ html:has(.demo-future) body {
     inset: 0;
     border-radius: 50%;
     border: 1px solid color-mix(in oklab, var(--launch-accent) 58%, transparent);
-    transition: border-color 200ms ease, border-width 200ms ease;
+    transition:
+        border-color 200ms ease,
+        border-width 200ms ease;
 }
 
 .demo-future .prelude__target-core {

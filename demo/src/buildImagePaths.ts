@@ -3,7 +3,5 @@ export function padFrame(n: number): string {
 }
 
 export function buildImagePaths(frameCount: number, basePath = '/images'): string[] {
-    return Array.from({ length: frameCount }, (_, i) =>
-        `${basePath}/Karie_360_${padFrame(i + 1)}.jpg`
-    );
+    return Array.from({ length: frameCount }, (_, i) => `${basePath}/Karie_360_${padFrame(i + 1)}.jpg`);
 }
