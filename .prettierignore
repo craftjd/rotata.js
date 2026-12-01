@@ -1,0 +1,7 @@
+dist
+node_modules
+package-lock.json
+demo/dist
+packages/rotata/dist
+packages/react/dist
+coverage

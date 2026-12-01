@@ -1,33 +1,44 @@
 {
-  "name": "rotata-monorepo",
-  "private": true,
-  "version": "0.2.0",
-  "description": "rotata.js — 360° viewer monorepo",
-  "workspaces": [
-    "packages/*",
-    "demo"
-  ],
-  "scripts": {
-    "build": "npm run build -w rotata && npm run build -w @rotata/react",
-    "build:demo": "npm run build -w rotata && npm run build -w @rotata/react && npm run build -w demo",
-    "dev:demo": "npm run dev -w demo",
-    "test": "npm run test -w rotata && npm run test -w @rotata/react",
-    "typecheck": "npm run typecheck -w rotata && npm run typecheck -w @rotata/react",
-    "ci": "npm run typecheck && npm run test && npm run build",
-    "ci:full": "npm run ci && npm run build:demo"
-  },
-  "devDependencies": {
-    "tsup": "^8.3.5",
-    "typescript": "^5.7.2"
-  },
-  "engines": {
-    "node": ">=18"
-  },
-  "overrides": {
-    "esbuild": "^0.28.2"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "esbuild@0.25.12": true
-  }
+    "name": "rotata-monorepo",
+    "private": true,
+    "version": "0.2.0",
+    "description": "rotata.js — 360° viewer monorepo",
+    "workspaces": [
+        "packages/*",
+        "demo"
+    ],
+    "scripts": {
+        "build": "npm run build -w rotata && npm run build -w @rotata/react",
+        "build:demo": "npm run build -w rotata && npm run build -w @rotata/react && npm run build -w demo",
+        "dev:demo": "npm run dev -w demo",
+        "test": "npm run test -w rotata && npm run test -w @rotata/react",
+        "typecheck": "npm run typecheck -w rotata && npm run typecheck -w @rotata/react",
+        "ci": "npm run typecheck && npm run test:coverage && npm run build",
+        "ci:full": "npm run ci && npm run build:demo",
+        "lint": "eslint \"packages/*/src/**/*.{ts,tsx}\" \"demo/src/**/*.{ts,tsx}\"",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "test:coverage": "npm run test:coverage -w rotata && npm run test:coverage -w @rotata/react"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.17.0",
+        "@vitest/coverage-v8": "^5.1.2",
+        "eslint": "^9.17.0",
+        "eslint-config-prettier": "^9.1.0",
+        "eslint-plugin-react-hooks": "^5.1.0",
+        "prettier": "^3.4.2",
+        "tsup": "^8.3.5",
+        "typescript": "^5.7.2",
+        "typescript-eslint": "^8.18.2"
+    },
+    "engines": {
+        "node": ">=18"
+    },
+    "overrides": {
+        "esbuild": "^0.28.2"
+    },
+    "allowScripts": {
+        "esbuild@0.28.2": true,
+        "esbuild@0.25.12": true
+    }
 }
