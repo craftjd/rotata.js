@@ -23,4 +23,12 @@ describe('supportsRotata', () => {
     it('returns true when canvas 2d context is available', () => {
         expect(supportsRotata()).toBe(true);
     });
+
+    it('returns false when createImageBitmap is missing', () => {
+        const previous = globalThis.createImageBitmap;
+        // @ts-expect-error test stub
+        delete globalThis.createImageBitmap;
+        expect(supportsRotata()).toBe(false);
+        globalThis.createImageBitmap = previous;
+    });
 });

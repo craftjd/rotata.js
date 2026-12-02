@@ -14,5 +14,9 @@ export function supportsRotata(): boolean {
         return false;
     }
 
+    if (typeof createImageBitmap !== 'function') {
+        return false;
+    }
+
     return typeof WeakMap === 'function' && typeof AbortController === 'function';
 }
