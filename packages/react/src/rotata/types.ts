@@ -1,11 +1,14 @@
-import type { Ref } from 'react';
+import type { MutableRefObject, Ref } from 'react';
 import type { RotataInstance, RotataOptions } from 'rotata';
 
 export type UseRotataOptions = RotataOptions;
 
 export interface UseRotataResult {
     rootRef: Ref<HTMLDivElement>;
+    /** Last mounted instance; updates on the next render after mount. */
     instance: RotataInstance | null;
+    /** Same instance as `instance`, set synchronously in the mount effect (imperative access). */
+    instanceRef: MutableRefObject<RotataInstance | null>;
 }
 
 export type RotataMarkupProps = {

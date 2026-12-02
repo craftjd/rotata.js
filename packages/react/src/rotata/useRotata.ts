@@ -17,6 +17,7 @@ function useLatestRef<T>(value: T) {
  * Callback props are always the latest ref — changing only a callback does not remount.
  *
  * Cleanup calls `instance.destroy()`; do not reuse the same DOM node without unmounting first.
+ * Use `instanceRef.current` when you need the handle in the same tick as the mount effect.
  */
 export function useRotata({
     imagePaths,
@@ -28,6 +29,7 @@ export function useRotata({
     ...options
 }: UseRotataOptions): UseRotataResult {
     const rootRef = useRef<HTMLDivElement | null>(null);
+    const instanceRef = useRef<RotataInstance | null>(null);
     const [instance, setInstance] = useState<RotataInstance | null>(null);
 
     const callbacksRef = useLatestRef({
@@ -57,10 +59,12 @@ export function useRotata({
             onFirstDrag: (...args) => callbacks.onFirstDrag?.(...args)
         });
 
+        instanceRef.current = rotata;
         setInstance(rotata);
 
         return () => {
             rotata?.destroy();
+            instanceRef.current = null;
             setInstance(null);
         };
         // mountKey encodes imagePaths + serializable options; callbacks stay on refs
@@ -69,6 +73,7 @@ export function useRotata({
 
     return {
         rootRef,
-        instance
+        instance,
+        instanceRef
     };
 }

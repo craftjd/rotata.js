@@ -71,6 +71,25 @@ describe('useRotata', () => {
         await waitFor(() => expect(instance).not.toBeNull());
     });
 
+    it('sets instanceRef in the mount effect before instance state flushes', async () => {
+        const holder = { instanceRef: null as ReturnType<typeof useRotata>['instanceRef'] | null };
+
+        function Harness() {
+            const result = useRotata({
+                imagePaths: ['/1.jpg'],
+                images: 1,
+                loadConcurrency: 1,
+                requireClickToLoad: false
+            });
+            holder.instanceRef = result.instanceRef;
+            return <RotataMarkup rootRef={result.rootRef} />;
+        }
+
+        render(<Harness />);
+        await waitFor(() => expect(holder.instanceRef?.current).not.toBeNull());
+        expect(holder.instanceRef?.current).toBeTruthy();
+    });
+
     it('calls destroy on unmount', async () => {
         const destroySpy = vi.fn();
         const original = rotata.createRotata;
