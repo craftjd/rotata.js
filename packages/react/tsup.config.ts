@@ -7,5 +7,12 @@ export default defineConfig({
     sourcemap: true,
     clean: true,
     external: ['react', 'react-dom', 'rotata'],
-    outDir: 'dist'
+    outDir: 'dist',
+    injectStyle: true,
+    esbuildOptions(options) {
+        options.loader = {
+            ...options.loader,
+            '.css': 'css'
+        };
+    }
 });

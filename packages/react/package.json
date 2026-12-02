@@ -14,6 +14,9 @@
         },
         "./chrome.css": "./styles/rotata-chrome.css"
     },
+    "sideEffects": [
+        "**/*.css"
+    ],
     "files": [
         "dist",
         "styles"
