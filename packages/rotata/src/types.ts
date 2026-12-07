@@ -24,6 +24,8 @@ export interface RotataOptions {
 export interface RotataInstance {
     destroy(): void;
     root: HTMLElement;
+    /** Resync canvas backing store and redraw after container size changes. */
+    relayout(): void;
 }
 
 export type ConcurrencyTask = (release: () => void) => void;

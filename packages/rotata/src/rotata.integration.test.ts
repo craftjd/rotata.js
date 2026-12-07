@@ -33,7 +33,8 @@ describe('createRotata', () => {
             images: 2,
             loadConcurrency: 2
         });
-        expect(a).toBe(b);
+        expect(a!.root).toBe(b!.root);
+        expect(a!.destroy).not.toBe(b!.destroy);
     });
 
     it('auto-loads when requireClickToLoad is false', async () => {

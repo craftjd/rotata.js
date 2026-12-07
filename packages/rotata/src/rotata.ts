@@ -50,6 +50,7 @@ class Rotata {
     ctx: CanvasRenderingContext2D | null;
     animationId: ReturnType<typeof setInterval> | null;
     orientationTimer: ReturnType<typeof setTimeout> | null;
+    layoutObserver: ResizeObserver | null;
     abort: AbortController;
     signal: AbortSignal;
     angle: number;
@@ -91,6 +92,7 @@ class Rotata {
             this.canvas && this.canvas.getContext ? this.canvas.getContext('2d', { alpha: true }) : null;
         this.animationId = null;
         this.orientationTimer = null;
+        this.layoutObserver = null;
         this.abort = new AbortController();
         this.signal = this.abort.signal;
         this.angle = 0;
@@ -409,7 +411,13 @@ class Rotata {
             poster.style.visibility = 'hidden';
         }
         this.canvas.setAttribute('aria-hidden', 'false');
-        this.bindOrientation();
+        const loadPanel = this.root.querySelector('.rotata__load');
+        if (loadPanel instanceof HTMLElement) {
+            loadPanel.hidden = true;
+            hide(loadPanel);
+        }
+        this.root.style.removeProperty('--rotata-progress');
+        this.bindLayoutWatchers();
         this.drawAngle(0, true);
         this.attachListeners();
         if (typeof this.settings.onReady === 'function') {
@@ -528,38 +536,54 @@ class Rotata {
         }
     }
 
-    onOrientationChange() {
+    relayout() {
         var landscape = window.innerWidth > window.innerHeight;
         removeClass(this.root, 'rotata--landscape');
         removeClass(this.root, 'rotata--portrait');
         addClass(this.root, landscape ? 'rotata--landscape' : 'rotata--portrait');
         this.displayFrameIndex = -1;
-        this.drawAngle(this.angle, true);
+        this.syncCanvasSize();
+        if (this.frames.length) {
+            this.drawAngle(this.angle, true);
+        }
     }
 
-    bindOrientation() {
+    scheduleRelayout() {
         var self = this;
-        this.onOrientationChange();
+        clearTimeout(self.orientationTimer ?? undefined);
+        self.orientationTimer = setTimeout(function () {
+            self.relayout();
+        }, 200);
+    }
+
+    bindLayoutWatchers() {
+        var self = this;
+        this.relayout();
         window.addEventListener(
             'resize',
             function () {
-                clearTimeout(self.orientationTimer ?? undefined);
-                self.orientationTimer = setTimeout(function () {
-                    self.onOrientationChange();
-                }, 200);
+                self.scheduleRelayout();
             },
             { signal: this.signal }
         );
         window.addEventListener(
             'orientationchange',
             function () {
-                clearTimeout(self.orientationTimer ?? undefined);
-                self.orientationTimer = setTimeout(function () {
-                    self.onOrientationChange();
-                }, 200);
+                self.scheduleRelayout();
             },
             { signal: this.signal }
         );
+
+        if (typeof ResizeObserver === 'function') {
+            this.layoutObserver = new ResizeObserver(function () {
+                self.scheduleRelayout();
+            });
+            this.layoutObserver.observe(this.root);
+            this.signal.addEventListener('abort', () => {
+                this.layoutObserver?.disconnect();
+                this.layoutObserver = null;
+            });
+        }
     }
 
     autoplay() {
@@ -706,6 +730,10 @@ class Rotata {
 
     destroy() {
         this.stopRenderLoop();
+        if (this.layoutObserver) {
+            this.layoutObserver.disconnect();
+            this.layoutObserver = null;
+        }
         if (this.animationId) {
             clearInterval(this.animationId);
         }
@@ -729,14 +757,23 @@ export function createRotata(
         return null;
     }
     if (instances.has(element)) {
-        return instances.get(element)!;
+        const existing = instances.get(element)!;
+        return {
+            root: existing.root,
+            destroy: () => existing.destroy(),
+            relayout: () => existing.relayout()
+        };
     }
     if (!element.querySelector('.rotata__canvas') || !options.imagePaths.length) {
         return null;
     }
     const instance = new Rotata(element, options);
     instances.set(element, instance);
-    return instance;
+    return {
+        root: instance.root,
+        destroy: () => instance.destroy(),
+        relayout: () => instance.relayout()
+    };
 }
 
 export { createConcurrencyPool } from './lib/index.js';
