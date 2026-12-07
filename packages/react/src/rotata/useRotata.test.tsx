@@ -50,7 +50,8 @@ describe('useRotata', () => {
         await waitFor(() => expect(onLoadProgress).toHaveBeenCalled());
         await waitFor(() => expect(root).toHaveAttribute('data-rotata-status', 'ready'));
         expect(root).toHaveClass('rotata--ready');
-        expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+        const loadPanel = root?.querySelector('.rotata__load');
+        expect(loadPanel).toHaveAttribute('hidden');
     });
 
     it('provides a rotata instance after mount', async () => {

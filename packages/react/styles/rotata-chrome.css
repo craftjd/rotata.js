@@ -16,6 +16,10 @@
     display: flex;
 }
 
+.rotata--ready .rotata__load {
+    display: none !important;
+}
+
 .rotata__enable {
     display: none;
     pointer-events: auto;
