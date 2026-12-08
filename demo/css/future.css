@@ -45,11 +45,37 @@ html:has(.demo-future) body {
 
 /* ——— Prelude editorial scene ——— */
 
+.demo-future.demo--prelude {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+html:has(.demo-future.demo--prelude) {
+    height: 100%;
+}
+
+html:has(.demo-future.demo--prelude) body {
+    height: 100%;
+    overflow: hidden;
+}
+
 .demo-future.demo--prelude .launch-shell {
+    flex: 1;
+    min-height: 0;
     padding: 0;
     height: auto;
-    min-height: 100dvh;
-    overflow: visible;
+    overflow: hidden;
+}
+
+.demo-future .prelude,
+.demo-future .immersive__body,
+.demo-future .immersive__story {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--launch-ink) 22%, transparent) transparent;
 }
 
 .demo-future .prelude {
@@ -57,8 +83,36 @@ html:has(.demo-future) body {
     min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow-x: hidden;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+}
+
+.demo-future .prelude::-webkit-scrollbar,
+.demo-future .immersive__body::-webkit-scrollbar,
+.demo-future .immersive__story::-webkit-scrollbar {
+    width: 6px;
+}
+
+.demo-future .prelude::-webkit-scrollbar-track,
+.demo-future .immersive__body::-webkit-scrollbar-track,
+.demo-future .immersive__story::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.demo-future .prelude::-webkit-scrollbar-thumb,
+.demo-future .immersive__body::-webkit-scrollbar-thumb,
+.demo-future .immersive__story::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--launch-ink) 18%, var(--body-bg));
+}
+
+.demo-future .prelude::-webkit-scrollbar-thumb:hover,
+.demo-future .immersive__body::-webkit-scrollbar-thumb:hover,
+.demo-future .immersive__story::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--launch-ink) 28%, var(--body-bg));
 }
 
 .demo-future .prelude__viewport {
@@ -89,7 +143,7 @@ html:has(.demo-future) body {
     pointer-events: none;
     background:
         radial-gradient(
-            ellipse 82% 72% at 48% 54%,
+            ellipse 88% 80% at 48% 56%,
             #ffffff 0%,
             #ffffff 34%,
             color-mix(in oklab, #ffffff 90%, var(--body-bg) 10%) 50%,
@@ -130,11 +184,16 @@ html:has(.demo-future) body {
     color: var(--launch-muted);
 }
 
-.demo-future .prelude__tags {
+.demo-future .prelude__tags-row {
     position: absolute;
     z-index: 3;
     right: clamp(1rem, 6vw, 10%);
     top: clamp(1.5rem, 9vh, 11%);
+    max-width: min(22rem, 40vw);
+    pointer-events: none;
+}
+
+.demo-future .prelude__tags {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -142,8 +201,6 @@ html:has(.demo-future) body {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 0.35rem 0.4rem;
-    max-width: min(22rem, 40vw);
-    pointer-events: none;
 }
 
 .demo-future .prelude__tags li {
@@ -161,7 +218,7 @@ html:has(.demo-future) body {
 .demo-future .prelude__pedestal {
     position: relative;
     z-index: 1;
-    width: min(100%, 46rem);
+    width: min(100%, 55.2rem);
     margin: clamp(5.5rem, 18vh, 8rem) auto 0;
 }
 
@@ -180,6 +237,7 @@ html:has(.demo-future) body {
     border: 0;
     cursor: pointer;
     background: transparent;
+    touch-action: pan-y;
 }
 
 .demo-future .prelude__media {
@@ -193,9 +251,31 @@ html:has(.demo-future) body {
         transparent 0%,
         rgba(0, 0, 0, 0.45) 2%,
         #000 8%,
-        #000 100%
+        #000 72%,
+        rgba(0, 0, 0, 0.85) 88%,
+        transparent 100%
     );
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 2%, #000 8%, #000 100%);
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(0, 0, 0, 0.45) 2%,
+        #000 8%,
+        #000 72%,
+        rgba(0, 0, 0, 0.85) 88%,
+        transparent 100%
+    );
+}
+
+.demo-future .prelude__media::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    z-index: 2;
+    height: clamp(2.5rem, 14%, 5rem);
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--body-bg) 35%, transparent));
 }
 
 .demo-future .prelude__hero--active .prelude__target-ring {
@@ -206,7 +286,7 @@ html:has(.demo-future) body {
 .demo-future .prelude__image {
     display: block;
     width: 100%;
-    max-height: min(55.2vh, 29.9rem);
+    max-height: min(66.24vh, 35.88rem);
     margin: 0 auto;
     object-fit: contain;
     object-position: center;
@@ -360,8 +440,23 @@ html:has(.demo-future) body {
 }
 
 @media (max-width: 47.99rem) {
+    .demo-future .prelude__viewport {
+        min-height: 0;
+        overflow: visible;
+    }
+
     .demo-future .prelude__scene {
-        padding: 0.65rem 0.85rem 1rem 0.5rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            'headline'
+            'tags'
+            'hero'
+            'aside';
+        gap: 0.55rem 0;
+        min-height: max(100dvh, 38rem);
+        padding: 0.65rem 0.85rem 1.25rem 0.5rem;
     }
 
     .demo-future .prelude__scene::before {
@@ -376,31 +471,46 @@ html:has(.demo-future) body {
     }
 
     .demo-future .prelude__headline {
-        left: 0.4rem;
-        top: 0.65rem;
-        max-width: 56%;
+        position: static;
+        grid-area: headline;
+        max-width: none;
+        pointer-events: none;
     }
 
     .demo-future .prelude__title {
         font-size: clamp(2.1rem, 11vw, 2.65rem);
+        white-space: normal;
+    }
+
+    .demo-future .prelude__tags-row {
+        position: static;
+        grid-area: tags;
+        width: 100%;
+        max-width: none;
+        pointer-events: none;
     }
 
     .demo-future .prelude__tags {
-        right: 0.35rem;
-        top: 0.75rem;
-        max-width: 48%;
+        justify-content: flex-start;
+        flex-wrap: wrap;
     }
 
     .demo-future .prelude__pedestal {
-        width: min(100%, 25.9rem);
-        margin-top: clamp(4.75rem, 20vh, 6.5rem);
+        grid-area: hero;
+        width: min(100%, 31.08rem);
+        margin: 0.15rem auto 0;
+        align-self: center;
     }
 
     .demo-future .prelude__aside {
-        left: 0.45rem;
+        position: static;
+        grid-area: aside;
+        left: auto;
         right: auto;
-        bottom: clamp(1rem, 8vh, 2.5rem);
-        max-width: 26ch;
+        bottom: auto;
+        max-width: none;
+        padding-top: 0.25rem;
+        pointer-events: none;
     }
 }
 
@@ -555,6 +665,8 @@ html:has(.demo-future) body {
     grid-template-rows: minmax(min(38vh, 20rem), 1fr) auto;
     overflow-x: hidden;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     background: #fff;
 }
 
@@ -603,7 +715,19 @@ html:has(.demo-future) body {
 
 .demo-future.demo--phone-frame .immersive__body {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(14rem, 1.05fr) auto;
+    grid-template-rows: minmax(17rem, 1.2fr) auto;
+}
+
+.demo-future.demo--phone-frame .immersive__viewer {
+    padding: 1.35rem 1.15rem 1.65rem;
+    box-sizing: border-box;
+    min-height: min(52vh, 22rem);
+}
+
+.demo-future.demo--phone-frame .immersive__viewer .demo__rotata,
+.demo-future.demo--phone-frame .immersive__viewer .rotata,
+.demo-future.demo--phone-frame .immersive__viewer .rotata__stage {
+    border-radius: 0.35rem;
 }
 
 .demo-future .immersive__viewer .demo__rotata,
@@ -719,6 +843,11 @@ html:has(.demo-future) body {
 
 .demo-future .rotata__progress {
     height: 3px;
+}
+
+.demo-future .rotata--ready .rotata__progress,
+.demo-future .rotata--ready .rotata__load-value {
+    display: none;
 }
 
 .demo-future .rotata__progress-bar {
