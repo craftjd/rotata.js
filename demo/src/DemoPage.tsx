@@ -64,6 +64,16 @@ export function DemoPage() {
         return () => window.removeEventListener('keydown', onKey);
     }, [live, embed, exitToPrelude]);
 
+    useEffect(() => {
+        if (!live || embed) {
+            return;
+        }
+        const timer = window.setTimeout(() => {
+            window.dispatchEvent(new Event('resize'));
+        }, 400);
+        return () => window.clearTimeout(timer);
+    }, [phoneFrame, live, embed]);
+
     const onLoadProgress = useCallback((percent: number) => {
         setPhase('loading');
         setLoadPercent(percent);
@@ -124,11 +134,13 @@ export function DemoPage() {
                                     <p className="prelude__subtitle">{VIEWER_COPY.preludeSubtitle}</p>
                                 </div>
 
-                                <ul className="prelude__tags" aria-label="Technologies">
-                                    {VIEWER_COPY.preludeTags.map((tag) => (
-                                        <li key={tag}>{tag}</li>
-                                    ))}
-                                </ul>
+                                <div className="prelude__tags-row">
+                                    <ul className="prelude__tags" aria-label="Technologies">
+                                        {VIEWER_COPY.preludeTags.map((tag) => (
+                                            <li key={tag}>{tag}</li>
+                                        ))}
+                                    </ul>
+                                </div>
 
                                 <aside className="prelude__aside">
                                     <ul className="prelude__facts">
