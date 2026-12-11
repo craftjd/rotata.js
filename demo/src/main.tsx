@@ -6,7 +6,6 @@ import { isEmbedMode } from './embed.js';
 import '../../packages/react/styles/rotata-chrome.css';
 import '../css/reset.css';
 import '../css/fonts-inter.css';
-import '../css/placeholder-font.css';
 import '../css/demo.css';
 import '../css/launch.css';
 import '../css/presence.css';

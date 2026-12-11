@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Rotata, supportsRotata } from '@rotata/react';
 import { buildImagePaths } from './buildImagePaths.js';
 import { isEmbedMode } from './embed.js';
-import { A11Y, PLACEHOLDER } from './placeholderCopy.js';
+import { A11Y } from './placeholderCopy.js';
+import { ProductRail } from './ProductRail.js';
 import { PreludeHeroButton } from './PreludeHeroButton.js';
 import { VIEWER_COPY } from './viewerCopy.js';
 
@@ -262,28 +263,7 @@ export function DemoPage() {
                                     ) : null}
                                 </div>
 
-                                {!embed ? (
-                                    <aside className="immersive__story launch__wireframe">
-                                        <p className="immersive__brand">{PLACEHOLDER.brand}</p>
-                                        <p className="immersive__kicker">{PLACEHOLDER.kicker}</p>
-                                        <h2 className="immersive__title">{PLACEHOLDER.title}</h2>
-                                        <p className="immersive__price">{PLACEHOLDER.price}</p>
-                                        <ul className="immersive__chips">
-                                            {PLACEHOLDER.highlights.map((chip) => (
-                                                <li key={chip}>{chip}</li>
-                                            ))}
-                                        </ul>
-                                        {PLACEHOLDER.detailLines.map((line) => (
-                                            <p key={line} className="immersive__line">
-                                                {line}
-                                            </p>
-                                        ))}
-                                        <p className="immersive__meta">{PLACEHOLDER.shipping}</p>
-                                        <p className="immersive__meta immersive__meta--care">
-                                            {PLACEHOLDER.care}
-                                        </p>
-                                    </aside>
-                                ) : null}
+                                {!embed ? <ProductRail /> : null}
                             </div>
                         </section>
                     </>
