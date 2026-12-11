@@ -3,6 +3,7 @@ import {
     autoplayStepFromPlaySpeed,
     clampVelocity,
     createConcurrencyPool,
+    createSpinVelocitySampler,
     deltaAngleFromDrag,
     frameIndexFromAngle as indexFromAngle,
     getFrameLayout,
@@ -10,7 +11,9 @@ import {
     loadProgressPercent,
     normalizeAngle as wrapAngle,
     pixelsPerFrameFromSensitivity,
-    selectFrameSources
+    selectFrameSources,
+    flingReleaseVelocity,
+    SPIN_STOP_VELOCITY
 } from './lib/index.js';
 
 const global = typeof window !== 'undefined' ? window : globalThis;
@@ -75,6 +78,8 @@ class Rotata {
         activePointerId: number | null;
     };
     lastDragDeltaAngle?: number;
+    lastPointerMoveTime: number;
+    spinSampler: ReturnType<typeof createSpinVelocitySampler>;
     _onTick: (timestamp: number) => void;
 
     constructor(root: HTMLElement, settings: RotataOptions) {
@@ -103,6 +108,8 @@ class Rotata {
         this.pixelsPerFrame = 12;
         this.autoplayStep = 0.04;
         this.displayFrameIndex = -1;
+        this.lastPointerMoveTime = 0;
+        this.spinSampler = createSpinVelocitySampler();
 
         var defaults = {
             sensitivity: 0.1,
@@ -111,8 +118,8 @@ class Rotata {
             images: 36,
             autoplay: false,
             playSpeed: 420,
-            friction: 0.88,
-            maxSpinVelocity: 6,
+            friction: 0.76,
+            maxSpinVelocity: 7,
             requireClickToLoad: false,
             prefetchCount: 0,
             loadConcurrency: null,
@@ -307,26 +314,39 @@ class Rotata {
         return indexFromAngle(angle, this.frames.length);
     }
 
+    snapAngleToNearestFrame(): void {
+        const count = this.frames.length;
+        if (!count) {
+            return;
+        }
+        const index = this.frameIndexFromAngle(this.angle);
+        this.angle = index;
+    }
+
     drawAngle(angle: number, force?: boolean): void {
         if (!this.ctx || !this.frames.length) {
             return;
         }
-        var index = this.frameIndexFromAngle(angle);
+
+        const index = this.frameIndexFromAngle(angle);
         if (!force && index === this.displayFrameIndex) {
             return;
         }
-        this.displayFrameIndex = index;
-        var frame = this.frames[index];
+
+        const frame = this.frames[index];
         if (!frame) {
             return;
         }
+
         this.syncCanvasSize();
         var cw = this.canvas.width;
         var ch = this.canvas.height;
-        var layout = this.getFrameLayoutForDrawable(frame, cw, ch);
+        const layout = this.getFrameLayoutForDrawable(frame, cw, ch);
         if (!layout) {
             return;
         }
+
+        this.displayFrameIndex = index;
         this.ctx.clearRect(0, 0, cw, ch);
         this.paintDrawable(frame, layout);
     }
@@ -347,10 +367,11 @@ class Rotata {
         this.lastTick = timestamp;
 
         if (!this.isDragging) {
-            this.velocity *= this.settings.friction ?? 0.88;
-            if (Math.abs(this.velocity) < 0.02) {
-                this.velocity = 0;
-            }
+            this.velocity = this.spinSampler.decayVelocity(
+                this.velocity,
+                this.settings.friction ?? 0.76,
+                dt
+            );
         }
 
         if (this.properties.isPlaying) {
@@ -362,11 +383,15 @@ class Rotata {
         this.normalizeAngle();
         this.drawAngle(this.angle);
 
-        var shouldContinue = this.isDragging || Math.abs(this.velocity) > 0.02 || this.properties.isPlaying;
+        var shouldContinue =
+            this.isDragging || Math.abs(this.velocity) > SPIN_STOP_VELOCITY || this.properties.isPlaying;
 
         if (shouldContinue) {
             this.rafId = global.requestAnimationFrame(this._onTick);
         } else {
+            this.velocity = 0;
+            this.snapAngleToNearestFrame();
+            this.drawAngle(this.angle, true);
             this.rafId = null;
             this.lastTick = 0;
         }
@@ -387,12 +412,20 @@ class Rotata {
         }
     }
 
-    applyDragDelta(deltaX: number): void {
+    applyDragDelta(deltaX: number): number {
         const deltaAngle = deltaAngleFromDrag(deltaX, this.pixelsPerFrame);
         this.angle += deltaAngle;
         this.normalizeAngle();
         this.drawAngle(this.angle);
         this.lastDragDeltaAngle = deltaAngle;
+        return deltaAngle;
+    }
+
+    pointerNow(): number {
+        if (typeof global.performance !== 'undefined' && typeof global.performance.now === 'function') {
+            return global.performance.now();
+        }
+        return Date.now();
     }
 
     onAllImagesReady() {
@@ -609,6 +642,7 @@ class Rotata {
         function handleDragMove(xPosition: number) {
             if (self.properties.currentPositionX === null) {
                 self.properties.currentPositionX = xPosition;
+                self.lastPointerMoveTime = self.pointerNow();
                 return;
             }
             var deltaX = xPosition - self.properties.currentPositionX;
@@ -616,7 +650,11 @@ class Rotata {
                 return;
             }
             noteFirstDrag();
-            self.applyDragDelta(deltaX);
+            const now = self.pointerNow();
+            const deltaMs = Math.max(1, now - self.lastPointerMoveTime);
+            const deltaAngle = self.applyDragDelta(deltaX);
+            self.spinSampler.push(deltaAngle, deltaMs);
+            self.lastPointerMoveTime = now;
             self.properties.currentPositionX = xPosition;
         }
 
@@ -637,6 +675,8 @@ class Rotata {
                     self.properties.isClicked = true;
                     self.velocity = 0;
                     self.lastDragDeltaAngle = 0;
+                    self.spinSampler.reset();
+                    self.lastPointerMoveTime = self.pointerNow();
                 },
                 { signal: this.signal }
             );
@@ -665,8 +705,8 @@ class Rotata {
                 self.properties.activePointerId = null;
                 self.properties.currentPositionX = null;
                 setCursor(canvas, self.settings.cursorHoverName);
-                self.velocity = self.clampVelocity(self.lastDragDeltaAngle || 0);
-                if (Math.abs(self.velocity) > 0.02) {
+                self.velocity = self.clampVelocity(flingReleaseVelocity(self.spinSampler.get()));
+                if (Math.abs(self.velocity) > SPIN_STOP_VELOCITY) {
                     self.ensureRenderLoop();
                 }
                 try {
@@ -694,8 +734,8 @@ class Rotata {
             self.properties.isClicked = false;
             self.isDragging = false;
             self.properties.currentPositionX = null;
-            self.velocity = self.clampVelocity(self.lastDragDeltaAngle || 0);
-            if (Math.abs(self.velocity) > 0.02) {
+            self.velocity = self.clampVelocity(flingReleaseVelocity(self.spinSampler.get()));
+            if (Math.abs(self.velocity) > SPIN_STOP_VELOCITY) {
                 self.ensureRenderLoop();
             }
             window.removeEventListener('mousemove', onPointerMove);
@@ -711,6 +751,8 @@ class Rotata {
             self.isDragging = true;
             self.velocity = 0;
             self.lastDragDeltaAngle = 0;
+            self.spinSampler.reset();
+            self.lastPointerMoveTime = self.pointerNow();
             setCursor(canvas, self.settings.cursorActiveName);
             self.properties.currentPositionX = self.getPointerX(e);
             self.properties.isClicked = true;

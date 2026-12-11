@@ -11,8 +11,12 @@ export { getFrameLayout, type FrameLayout, type DrawableMetrics } from './layout
 export {
     autoplayStepFromPlaySpeed,
     clampVelocity,
+    createSpinVelocitySampler,
     deltaAngleFromDrag,
+    flingReleaseVelocity,
     loadProgressPercent,
-    pixelsPerFrameFromSensitivity
+    pixelsPerFrameFromSensitivity,
+    FLING_RELEASE_SCALE,
+    SPIN_STOP_VELOCITY
 } from './motion.js';
 export { findClosestDivisor, selectFrameSources } from './frames.js';
