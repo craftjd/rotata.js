@@ -25,4 +25,6 @@ export type RotataProps = Omit<UseRotataOptions, 'imagePaths'> & {
     id?: string;
     posterSrc?: string;
     posterAlt?: string;
+    /** Imperative handle; set synchronously when createRotata mounts. */
+    instanceRef?: MutableRefObject<RotataInstance | null>;
 };
