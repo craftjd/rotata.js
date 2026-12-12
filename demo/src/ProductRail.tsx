@@ -1,4 +1,4 @@
-import { A11Y } from './placeholderCopy.js';
+import { A11Y } from './a11yCopy.js';
 import { PRODUCT } from './productCopy.js';
 
 const selectedTier = PRODUCT.tiers.find((tier) => tier.selected) ?? PRODUCT.tiers[0];

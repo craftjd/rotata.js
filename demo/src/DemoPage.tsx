@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Rotata, supportsRotata } from '@rotata/react';
+import type { RotataInstance } from 'rotata';
 import { buildImagePaths } from './buildImagePaths.js';
 import { isEmbedMode } from './embed.js';
-import { A11Y } from './placeholderCopy.js';
+import { A11Y } from './a11yCopy.js';
 import { ProductRail } from './ProductRail.js';
 import { PreludeHeroButton } from './PreludeHeroButton.js';
 import { VIEWER_COPY } from './viewerCopy.js';
@@ -33,6 +34,7 @@ export function DemoPage() {
     const [session, setSession] = useState(0);
     const [live, setLive] = useState(embed);
     const [phoneFrame, setPhoneFrame] = useState(false);
+    const rotataInstanceRef = useRef<RotataInstance | null>(null);
     const [phase, setPhase] = useState<ViewerPhase>(embed ? 'loading' : 'idle');
     const [loadPercent, setLoadPercent] = useState(0);
 
@@ -69,10 +71,18 @@ export function DemoPage() {
         if (!live || embed) {
             return;
         }
-        const timer = window.setTimeout(() => {
-            window.dispatchEvent(new Event('resize'));
-        }, 400);
-        return () => window.clearTimeout(timer);
+        let cancelled = false;
+        const raf = window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+                if (!cancelled) {
+                    rotataInstanceRef.current?.relayout();
+                }
+            });
+        });
+        return () => {
+            cancelled = true;
+            window.cancelAnimationFrame(raf);
+        };
     }, [phoneFrame, live, embed]);
 
     const onLoadProgress = useCallback((percent: number) => {
@@ -105,7 +115,6 @@ export function DemoPage() {
         'launch',
         'demo-future',
         live ? 'demo--live-site' : 'demo--prelude',
-        phase === 'loading' ? 'demo--loading' : '',
         phase === 'ready' ? 'demo--ready' : '',
         phoneFrame ? 'demo--phone-frame' : '',
         embed ? 'launch--embed' : ''
@@ -233,6 +242,7 @@ export function DemoPage() {
                                     ) : (
                                         <Rotata
                                             key={session}
+                                            instanceRef={rotataInstanceRef}
                                             id={embed ? 'rotata-embed' : 'rotata'}
                                             className="demo__rotata"
                                             imagePaths={imagePaths}
