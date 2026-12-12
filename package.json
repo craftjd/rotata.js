@@ -10,6 +10,7 @@
     "scripts": {
         "build": "npm run build -w rotata && npm run build -w @rotata/react",
         "build:demo": "npm run build -w rotata && npm run build -w @rotata/react && npm run build -w demo",
+        "images:webp": "npm run images:webp -w demo",
         "dev:demo": "npm run dev -w demo",
         "test": "npm run test -w rotata && npm run test -w @rotata/react",
         "typecheck": "npm run typecheck -w rotata && npm run typecheck -w @rotata/react",
@@ -39,6 +40,7 @@
     },
     "allowScripts": {
         "esbuild@0.28.2": true,
-        "esbuild@0.25.12": true
+        "esbuild@0.25.12": true,
+        "sharp@0.34.5": true
     }
 }
