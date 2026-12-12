@@ -10,7 +10,7 @@
     --launch-accent-strong: #007a52;
     --launch-accent-warm: #1db87e;
     --launch-accent-soft: #d9f3ea;
-    --product-rail-bg: #edf8f4;
+    --product-rail-bg: #f7faf9;
     --launch-band: clamp(0.35rem, 0.9vw, 0.55rem);
     font-family: var(--font-display);
     min-height: 100dvh;
