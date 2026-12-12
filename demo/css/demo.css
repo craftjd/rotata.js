@@ -55,15 +55,12 @@ body {
     border-radius: 0.5rem;
 }
 
-.demo__fallback-image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: block;
-    background: var(--demo-rotata-bg);
+.demo-shell {
+    position: relative;
+    min-height: 100dvh;
 }
 
-/* Product field — full bleed inside lens, no inner frame */
+/* Viewer stage — canvas-backed 360° field */
 
 .rotata {
     position: relative;
@@ -112,19 +109,6 @@ body {
     clip: rect(0 0 0 0);
     clip-path: inset(50%);
     white-space: nowrap;
-}
-
-.rotata__images img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    visibility: hidden;
-    max-width: 100%;
-    height: auto;
-}
-
-.rotata__images img.rotata__frame--active {
-    visibility: visible;
 }
 
 .rotata__images-large {
@@ -186,8 +170,6 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Chrome lives in launch-lens__rail — hide in-viewer marketing blocks */
-
 .rotata__overlay {
     position: absolute;
     inset: 0;
@@ -207,11 +189,6 @@ body {
     opacity: 0;
     transition: opacity 320ms ease;
     color: var(--demo-color-gray-600);
-}
-
-.demo--ready:not(.demo-future) .rotata__hint {
-    bottom: 2.85rem;
-    opacity: 0.52;
 }
 
 .rotata__hint-icon {

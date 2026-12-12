@@ -1,6 +1,0 @@
-@media (prefers-reduced-motion: reduce) {
-    .product-stage__hud,
-    .product-stage__frame {
-        transition: none;
-    }
-}
