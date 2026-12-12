@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Rotata, supportsRotata } from '@rotata/react';
 import type { RotataInstance } from 'rotata';
-import { buildImagePaths } from './buildImagePaths.js';
+import { buildImagePaths, frameAssetPath } from './buildImagePaths.js';
 import { isEmbedMode } from './embed.js';
 import { A11Y } from './a11yCopy.js';
 import { ProductRail } from './ProductRail.js';
@@ -9,7 +9,7 @@ import { PreludeHeroButton } from './PreludeHeroButton.js';
 import { VIEWER_COPY } from './viewerCopy.js';
 
 const FRAME_COUNT = 72;
-const POSTER = '/images/Karie_360_01.jpg';
+const POSTER = frameAssetPath(1);
 const imagePaths = buildImagePaths(FRAME_COUNT);
 
 type ViewerPhase = 'idle' | 'loading' | 'ready';

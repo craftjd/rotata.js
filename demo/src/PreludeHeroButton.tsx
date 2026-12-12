@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
+import { frameAssetPath } from './buildImagePaths.js';
 import { VIEWER_COPY } from './viewerCopy.js';
 
-const POSTER = '/images/Karie_360_01.jpg';
+const POSTER = frameAssetPath(1);
 
 type TargetMotion = {
     left: string;

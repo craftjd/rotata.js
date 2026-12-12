@@ -6,6 +6,7 @@ import { defineConfig } from 'vite';
 const dir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+    base: '/',
     plugins: [react()],
     publicDir: path.resolve(dir, 'public'),
     resolve: {
