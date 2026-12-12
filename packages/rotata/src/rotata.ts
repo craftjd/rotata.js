@@ -53,6 +53,7 @@ class Rotata {
     ctx: CanvasRenderingContext2D | null;
     animationId: ReturnType<typeof setInterval> | null;
     orientationTimer: ReturnType<typeof setTimeout> | null;
+    relayoutRafId: number | null;
     layoutObserver: ResizeObserver | null;
     abort: AbortController;
     signal: AbortSignal;
@@ -97,6 +98,7 @@ class Rotata {
             this.canvas && this.canvas.getContext ? this.canvas.getContext('2d', { alpha: true }) : null;
         this.animationId = null;
         this.orientationTimer = null;
+        this.relayoutRafId = null;
         this.layoutObserver = null;
         this.abort = new AbortController();
         this.signal = this.abort.signal;
@@ -277,6 +279,28 @@ class Rotata {
         this.loadImages(this.settings.imagePaths, this.onAllImagesReady.bind(this));
     }
 
+    persistAngle(): void {
+        if (!this.frames.length) {
+            return;
+        }
+        this.root.dataset.rotataAngle = String(this.angle);
+    }
+
+    restorePreservedAngle(): void {
+        const count = this.frames.length;
+        if (!count) {
+            this.angle = 0;
+            return;
+        }
+        const raw = this.root.dataset.rotataAngle;
+        if (raw === undefined) {
+            this.angle = 0;
+            return;
+        }
+        const parsed = Number(raw);
+        this.angle = Number.isFinite(parsed) ? wrapAngle(parsed, count) : 0;
+    }
+
     syncCanvasSize() {
         if (!this.canvas || !this.ctx) {
             return;
@@ -285,7 +309,35 @@ class Rotata {
         var dpr = global.devicePixelRatio || 1;
         var w = Math.max(1, Math.round(rect.width * dpr));
         var h = Math.max(1, Math.round(rect.height * dpr));
-        if (this.canvas.width !== w || this.canvas.height !== h) {
+        if (this.canvas.width === w && this.canvas.height === h) {
+            return;
+        }
+
+        const prevW = this.canvas.width;
+        const prevH = this.canvas.height;
+        let preserved = false;
+
+        if (
+            prevW > 0 &&
+            prevH > 0 &&
+            this.properties.readyToRotate &&
+            this.displayFrameIndex >= 0
+        ) {
+            const snapshot =
+                typeof document !== 'undefined' ? document.createElement('canvas') : null;
+            const snapshotCtx = snapshot?.getContext('2d');
+            if (snapshot && snapshotCtx) {
+                snapshot.width = prevW;
+                snapshot.height = prevH;
+                snapshotCtx.drawImage(this.canvas, 0, 0);
+                this.canvas.width = w;
+                this.canvas.height = h;
+                this.ctx.drawImage(snapshot, 0, 0, prevW, prevH, 0, 0, w, h);
+                preserved = true;
+            }
+        }
+
+        if (!preserved) {
             this.canvas.width = w;
             this.canvas.height = h;
         }
@@ -321,6 +373,7 @@ class Rotata {
         }
         const index = this.frameIndexFromAngle(this.angle);
         this.angle = index;
+        this.persistAngle();
     }
 
     drawAngle(angle: number, force?: boolean): void {
@@ -349,6 +402,7 @@ class Rotata {
         this.displayFrameIndex = index;
         this.ctx.clearRect(0, 0, cw, ch);
         this.paintDrawable(frame, layout);
+        this.persistAngle();
     }
 
     clampVelocity(value: number): number {
@@ -435,13 +489,14 @@ class Rotata {
         removeClass(this.root, 'rotata--loading');
         addClass(this.root, 'rotata--ready');
         this.setStatus('ready');
-        this.angle = 0;
+        this.restorePreservedAngle();
         this.velocity = 0;
         this.displayFrameIndex = -1;
         hide(this.toggler);
         const poster = this.root.querySelector('.rotata__poster');
         if (poster instanceof HTMLElement) {
             poster.style.visibility = 'hidden';
+            poster.setAttribute('hidden', '');
         }
         this.canvas.setAttribute('aria-hidden', 'false');
         const loadPanel = this.root.querySelector('.rotata__load');
@@ -451,7 +506,7 @@ class Rotata {
         }
         this.root.style.removeProperty('--rotata-progress');
         this.bindLayoutWatchers();
-        this.drawAngle(0, true);
+        this.drawAngle(this.angle, true);
         this.attachListeners();
         if (typeof this.settings.onReady === 'function') {
             this.settings.onReady(this.root);
@@ -570,11 +625,10 @@ class Rotata {
     }
 
     relayout() {
-        var landscape = window.innerWidth > window.innerHeight;
+        var landscape = global.innerWidth > global.innerHeight;
         removeClass(this.root, 'rotata--landscape');
         removeClass(this.root, 'rotata--portrait');
         addClass(this.root, landscape ? 'rotata--landscape' : 'rotata--portrait');
-        this.displayFrameIndex = -1;
         this.syncCanvasSize();
         if (this.frames.length) {
             this.drawAngle(this.angle, true);
@@ -583,10 +637,15 @@ class Rotata {
 
     scheduleRelayout() {
         var self = this;
-        clearTimeout(self.orientationTimer ?? undefined);
-        self.orientationTimer = setTimeout(function () {
-            self.relayout();
-        }, 200);
+        if (self.relayoutRafId !== null) {
+            return;
+        }
+        self.relayoutRafId = global.requestAnimationFrame(function () {
+            global.requestAnimationFrame(function () {
+                self.relayoutRafId = null;
+                self.relayout();
+            });
+        });
     }
 
     bindLayoutWatchers() {
@@ -602,7 +661,10 @@ class Rotata {
         window.addEventListener(
             'orientationchange',
             function () {
-                self.scheduleRelayout();
+                clearTimeout(self.orientationTimer ?? undefined);
+                self.orientationTimer = setTimeout(function () {
+                    self.relayout();
+                }, 200);
             },
             { signal: this.signal }
         );
@@ -771,7 +833,12 @@ class Rotata {
     }
 
     destroy() {
+        this.persistAngle();
         this.stopRenderLoop();
+        if (this.relayoutRafId !== null) {
+            global.cancelAnimationFrame(this.relayoutRafId);
+            this.relayoutRafId = null;
+        }
         if (this.layoutObserver) {
             this.layoutObserver.disconnect();
             this.layoutObserver = null;
