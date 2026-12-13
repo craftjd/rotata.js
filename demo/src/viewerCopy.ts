@@ -2,7 +2,9 @@
 export const VIEWER_COPY = {
     enable: 'Tap or click the photo to open the 360° view',
     loading: 'Getting your view ready',
-    posterAlt: 'Footwear product render on white — front three-quarter view',
+    preludePosterAlt:
+        'Smart pill dispenser on a kitchen counter beside a mug and fruit bowl',
+    posterAlt: 'Smart pill dispenser — front three-quarter product render',
     hintIdle: '360° viewer library for product pages',
     hintActive: 'Drag left or right to turn the product',
     hmNote: 'rotata.js · @rotata/react · npm run ci:full',
@@ -21,6 +23,8 @@ export const VIEWER_COPY = {
         'Vitest test suite for the core library and React wrapper'
     ] as const,
     preludeHint: 'Open interactive view',
+    preludeMobileCta: 'Open 360° product view',
+    preludeMobileSub: 'Opens a live sample product page on this site',
     shellFull: 'Full width',
     shellPhone: 'Phone',
     footerName: 'Joel Duke',

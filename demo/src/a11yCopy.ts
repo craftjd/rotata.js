@@ -4,7 +4,7 @@ export const A11Y = {
     deviceView: '360 degree product view',
     previewToolbar: 'Preview viewport',
     developerFooter: 'About the developer',
-    productFinish: 'Product colorway',
-    productFit: 'Insole fit',
+    productFinish: 'Dispenser finish',
+    productFit: 'Household size',
     productModel: 'Product model tier'
 } as const;

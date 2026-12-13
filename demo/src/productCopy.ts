@@ -1,46 +1,47 @@
 /** Storefront product rail copy (immersive demo — readable, not obfuscated). */
 export const PRODUCT = {
     eyebrow: 'New',
-    seriesTitle: 'Karie Smart Insole',
-    name: 'Recovery sensor for everyday runners',
-    lede: 'A physical insole you slip into your shoes — pick wired or wireless tiers for the features you need.',
-    fromPrice: 'From $89',
-    finance: 'or $7.42/mo. for 12 mo.*',
-    colorwayLabel: 'Colorway',
-    colorwayName: 'Meadow Mist',
-    colorways: [
-        { id: 'mist', label: 'Meadow Mist', selected: true },
-        { id: 'forest', label: 'Forest Pulse', selected: false },
-        { id: 'charcoal', label: 'Charcoal', selected: false }
+    seriesTitle: 'Dosewell',
+    name: 'Smart pill dispenser for home',
+    lede: 'Organize weekly medications, get timely reminders, and reduce missed doses — choose the tier that matches your household.',
+    fromPrice: 'From $79',
+    finance: 'or $6.58/mo. for 12 mo.*',
+    finishLabel: 'Finish',
+    finishName: 'Porcelain White',
+    finishes: [
+        { id: 'porcelain', label: 'Porcelain White', selected: true },
+        { id: 'slate', label: 'Soft Slate', selected: false },
+        { id: 'sage', label: 'Quiet Sage', selected: false }
     ] as const,
-    fitLabel: 'Insole fit',
-    fits: ['Women’s 6–8', 'Women’s 8.5–10', 'Men’s 8–10', 'Men’s 10.5–12'] as const,
-    selectedFit: 'Women’s 8.5–10',
+    householdLabel: 'Household size',
+    households: ['1 person', '2 people', '3–4 people', 'Care team + patient'] as const,
+    selectedHousehold: '2 people',
     tiers: [
         {
             id: 'essential',
             name: 'Essential',
-            tag: 'Wired',
-            price: '$89',
-            description: 'USB-C sync. Daily step count, stance balance, and 7-day history in the app.',
+            tag: 'Tray + alarms',
+            price: '$79',
+            description:
+                'Seven-day tray with audible and LED reminders on the device. Logs taken and missed slots locally for one week.',
             selected: false
         },
         {
             id: 'plus',
             name: 'Plus',
-            tag: 'Wireless',
-            price: '$129',
+            tag: 'Connected',
+            price: '$119',
             description:
-                'Bluetooth LE to your phone. Live cadence, arch load alerts, and automatic run detection.',
+                'Phone app schedules, push reminders, and missed-dose alerts. Optional caregiver notifications by text or email.',
             selected: true
         },
         {
             id: 'pro',
             name: 'Pro',
-            tag: 'Wireless +',
-            price: '$169',
+            tag: 'Guardrails',
+            price: '$159',
             description:
-                'Wireless mesh, pressure maps, charging case, and coach-ready export for your physio.',
+                'Locked compartments until the due window, overdose safeguards for duplicate doses, and exportable adherence history.',
             selected: false
         }
     ] as const,
@@ -49,12 +50,18 @@ export const PRODUCT = {
     specs: [
         {
             title: 'What ships',
-            body: 'Pair of insoles, USB-C cable (Essential) or charging case (Pro), quick-start card.'
+            body: 'Dispenser base, labeled weekly trays, USB-C power adapter, and quick-start guide for your tier.'
         },
-        { title: 'Battery', body: 'Plus & Pro: up to 5 days per charge. Pro case adds two full recharges.' },
-        { title: '360° on this page', body: 'Drag the product view to inspect the shell and flex grooves.' }
+        {
+            title: 'Safety',
+            body: 'Plus & Pro flag early/late doses. Pro adds PIN lock and configurable duplicate-dose protection.'
+        },
+        {
+            title: '360° on this page',
+            body: 'Spin the dispenser to review buttons, tray layout, and countertop footprint.'
+        }
     ] as const,
-    delivery: 'Free delivery and 45-day returns on physical kits.',
-    ships: 'Ships in 1–2 business days from Calgary.',
-    footnote: '* Demo pricing only. Wireless models require the Karie mobile app.'
+    delivery: 'Free delivery and 45-day returns on hardware kits.',
+    ships: 'Ships in 1–2 business days.',
+    footnote: '* Demo pricing only. Connected tiers require the Dosewell mobile app.'
 } as const;

@@ -50,24 +50,24 @@ export function ProductRail() {
 
             <section className="product-rail__block" aria-label={A11Y.productFinish}>
                 <p className="product-rail__label">
-                    {PRODUCT.colorwayLabel} — <span>{PRODUCT.colorwayName}</span>
+                    {PRODUCT.finishLabel} — <span>{PRODUCT.finishName}</span>
                 </p>
                 <ul className="product-rail__swatches">
-                    {PRODUCT.colorways.map((colorway) => (
-                        <li key={colorway.id}>
+                    {PRODUCT.finishes.map((finish) => (
+                        <li key={finish.id}>
                             <button
                                 type="button"
                                 className={[
                                     'product-rail__swatch',
-                                    colorway.selected ? 'product-rail__swatch--selected' : ''
+                                    finish.selected ? 'product-rail__swatch--selected' : ''
                                 ]
                                     .filter(Boolean)
                                     .join(' ')}
-                                aria-label={colorway.label}
-                                aria-pressed={colorway.selected}
+                                aria-label={finish.label}
+                                aria-pressed={finish.selected}
                             >
                                 <span
-                                    className={`product-rail__swatch-fill product-rail__swatch-fill--${colorway.id}`}
+                                    className={`product-rail__swatch-fill product-rail__swatch-fill--${finish.id}`}
                                 />
                             </button>
                         </li>
@@ -76,21 +76,21 @@ export function ProductRail() {
             </section>
 
             <section className="product-rail__block" aria-label={A11Y.productFit}>
-                <p className="product-rail__label">{PRODUCT.fitLabel}</p>
+                <p className="product-rail__label">{PRODUCT.householdLabel}</p>
                 <ul className="product-rail__fits">
-                    {PRODUCT.fits.map((fit) => (
-                        <li key={fit}>
+                    {PRODUCT.households.map((household) => (
+                        <li key={household}>
                             <button
                                 type="button"
                                 className={[
                                     'product-rail__fit',
-                                    fit === PRODUCT.selectedFit ? 'product-rail__fit--selected' : ''
+                                    household === PRODUCT.selectedHousehold ? 'product-rail__fit--selected' : ''
                                 ]
                                     .filter(Boolean)
                                     .join(' ')}
-                                aria-pressed={fit === PRODUCT.selectedFit}
+                                aria-pressed={household === PRODUCT.selectedHousehold}
                             >
-                                {fit}
+                                {household}
                             </button>
                         </li>
                     ))}
