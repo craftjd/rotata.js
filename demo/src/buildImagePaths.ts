@@ -7,6 +7,10 @@ const FRAME_BASENAME = 'Karie_360';
 /** URL path under Vite `public/` (`demo/public/frames` → `/frames/…`). */
 export const FRAME_PUBLIC_BASE = '/frames';
 
+/** Prelude hero WebP (`npm run images:prelude` from repo root). */
+export const PRELUDE_HERO_DESKTOP = `${FRAME_PUBLIC_BASE}/prelude-context-desktop.webp`;
+export const PRELUDE_HERO_MOBILE = `${FRAME_PUBLIC_BASE}/prelude-context-mobile.webp`;
+
 export function frameAssetPath(
     index1Based: number,
     basePath = FRAME_PUBLIC_BASE,

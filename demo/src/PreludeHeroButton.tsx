@@ -1,8 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
-import { frameAssetPath } from './buildImagePaths.js';
+import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { PRELUDE_HERO_DESKTOP, PRELUDE_HERO_MOBILE } from './buildImagePaths.js';
+import { useCoarsePointer } from './useCoarsePointer.js';
 import { VIEWER_COPY } from './viewerCopy.js';
-
-const POSTER = frameAssetPath(1);
 
 type TargetMotion = {
     left: string;
@@ -14,8 +13,18 @@ const CENTER: TargetMotion = { left: '50%', top: '50%', scale: 1 };
 
 export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
     const heroRef = useRef<HTMLButtonElement>(null);
+    const coarse = useCoarsePointer();
     const [active, setActive] = useState(false);
     const [target, setTarget] = useState<TargetMotion>(CENTER);
+
+    const activate = useCallback(
+        (event: ReactPointerEvent<HTMLButtonElement>) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onActivate();
+        },
+        [onActivate]
+    );
 
     const updateTarget = useCallback((clientX: number, clientY: number) => {
         const node = heroRef.current;
@@ -52,58 +61,85 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
         setTarget(CENTER);
     }, []);
 
+    const heroClass = [
+        'prelude__hero',
+        active || coarse ? 'prelude__hero--active' : '',
+        coarse ? 'prelude__hero--touch' : ''
+    ]
+        .filter(Boolean)
+        .join(' ');
+
     return (
         <div className="prelude__pedestal">
-            <div className="prelude__glow">
-                <button
-                    ref={heroRef}
-                    type="button"
-                    className={['prelude__hero', active ? 'prelude__hero--active' : '']
-                        .filter(Boolean)
-                        .join(' ')}
-                    aria-label={VIEWER_COPY.enterLive}
-                    onPointerEnter={() => setActive(true)}
-                    onPointerLeave={() => {
+            <button
+                ref={heroRef}
+                type="button"
+                className={heroClass}
+                aria-label={VIEWER_COPY.enterLive}
+                onPointerEnter={() => {
+                    if (!coarse) {
+                        setActive(true);
+                    }
+                }}
+                onPointerLeave={() => {
+                    if (!coarse) {
                         setActive(false);
                         resetTarget();
-                    }}
-                    onPointerMove={(event) => updateTarget(event.clientX, event.clientY)}
-                    onFocus={() => setActive(true)}
-                    onBlur={() => {
-                        setActive(false);
-                        resetTarget();
-                    }}
-                    onClick={onActivate}
-                >
-                    <span className="prelude__media">
-                        <img
-                            className="prelude__image"
-                            src={POSTER}
-                            alt={VIEWER_COPY.posterAlt}
-                            draggable={false}
-                        />
-                    </span>
-                    <span
-                        className="prelude__target"
-                        aria-hidden="true"
-                        style={{
-                            left: target.left,
-                            top: target.top,
-                            transform: `translate(-50%, -50%) scale(${target.scale})`
-                        }}
-                    >
-                        <span className="prelude__target-ring" />
-                        <span className="prelude__target-core" />
-                    </span>
-                </button>
-            </div>
-            <p
-                className={['prelude__hint', active ? 'prelude__hint--visible' : '']
-                    .filter(Boolean)
-                    .join(' ')}
+                    }
+                }}
+                onPointerMove={(event) => {
+                    if (!coarse) {
+                        updateTarget(event.clientX, event.clientY);
+                    }
+                }}
+                onFocus={() => setActive(true)}
+                onBlur={() => {
+                    setActive(false);
+                    resetTarget();
+                }}
+                onPointerUp={activate}
             >
-                {VIEWER_COPY.preludeHint}
-            </p>
+                <picture className="prelude__picture">
+                    <source
+                        media="(max-width: 47.99rem)"
+                        srcSet={PRELUDE_HERO_MOBILE}
+                        type="image/webp"
+                    />
+                    <img
+                        className="prelude__image"
+                        src={PRELUDE_HERO_DESKTOP}
+                        alt={VIEWER_COPY.preludePosterAlt}
+                        draggable={false}
+                    />
+                </picture>
+                <span
+                    className="prelude__target"
+                    aria-hidden="true"
+                    style={{
+                        left: target.left,
+                        top: target.top,
+                        transform: `translate(-50%, -50%) scale(${target.scale})`
+                    }}
+                />
+                {coarse ? (
+                    <span className="prelude__tap-badge" aria-hidden="true">
+                        360°
+                    </span>
+                ) : null}
+            </button>
+
+            {coarse ? (
+                <>
+                    <button type="button" className="prelude__mobile-cta-btn" onPointerUp={activate}>
+                        {VIEWER_COPY.preludeMobileCta}
+                    </button>
+                    <p className="prelude__mobile-cta-sub">{VIEWER_COPY.preludeMobileSub}</p>
+                </>
+            ) : (
+                <p className={['prelude__hint', active ? 'prelude__hint--visible' : ''].filter(Boolean).join(' ')}>
+                    {VIEWER_COPY.preludeHint}
+                </p>
+            )}
         </div>
     );
 }
