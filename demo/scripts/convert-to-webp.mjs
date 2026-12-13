@@ -1,6 +1,6 @@
 /**
  * Batch-convert demo 360° JPEG masters to deployable WebP (quality 84, effort 3).
- * Input:  demo/frames/masters/*.jpg
+ * Input:  demo/frames/masters/Karie_360_*.jpg (excludes prelude-context — use images:prelude)
  * Output: demo/public/frames/*.webp  (Vite static assets → /frames/…)
  *
  * Run: npm run images:webp -w demo
@@ -8,7 +8,20 @@
 import { mkdir, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
+
+let sharp;
+try {
+    sharp = (await import('sharp')).default;
+} catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error ? error.code : '';
+    if (code === 'ERR_MODULE_NOT_FOUND') {
+        console.error(
+            'Cannot load sharp. From the repo root run:\n  npm install\n\nIf npm blocked install scripts, allow sharp in package.json allowScripts, then:\n  npm install sharp@0.34.5 -w demo'
+        );
+        process.exit(1);
+    }
+    throw error;
+}
 
 const QUALITY = 84;
 const EFFORT = 3;
@@ -23,6 +36,7 @@ await mkdir(outputDir, { recursive: true });
 const entries = await readdir(mastersDir, { withFileTypes: true });
 const jpegs = entries
     .filter((entry) => entry.isFile() && /\.jpe?g$/i.test(entry.name))
+    .filter((entry) => entry.name !== 'prelude-context.jpg')
     .map((entry) => entry.name)
     .sort();
 
