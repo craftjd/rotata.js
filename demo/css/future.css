@@ -84,6 +84,8 @@ html:has(.demo-future.demo--prelude) body {
 .demo-future .prelude[hidden],
 .demo-future .immersive[hidden] {
     display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
 }
 
 .demo-future .prelude {
@@ -693,7 +695,7 @@ html:has(.demo-future.demo--prelude) body {
     -webkit-backdrop-filter: blur(26px) saturate(1.12) brightness(1.04);
 }
 
-.demo-future.demo--phone-stage .prelude--underlay {
+.demo-future.demo--phone-stage .prelude--underlay:not([hidden]) {
     position: fixed;
     inset: 0;
     z-index: 20;
@@ -703,10 +705,6 @@ html:has(.demo-future.demo--prelude) body {
     overflow: hidden;
     pointer-events: none;
     user-select: none;
-}
-
-.demo-future.demo--phone-stage .prelude--underlay[hidden] {
-    display: none !important;
 }
 
 .demo-future.demo--phone-stage .prelude--underlay .prelude__footer-link {

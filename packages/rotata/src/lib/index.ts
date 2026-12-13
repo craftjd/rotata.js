@@ -1,6 +1,7 @@
 export { extend } from './util.js';
 export {
     createConcurrencyPool,
+    getDecodeMaxDimension,
     getLoadConcurrency,
     type ConcurrencyPool,
     type ConcurrencyTask,

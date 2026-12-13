@@ -511,8 +511,25 @@ class Rotata {
 
     toDrawable(img: HTMLImageElement, done: (drawable: CanvasImageSource) => void): void {
         if (global.createImageBitmap && img.complete && img.naturalWidth > 0) {
+            const maxDim = this.settings.decodeMaxDimension;
+            const w = img.naturalWidth;
+            const h = img.naturalHeight;
+            let bitmapOptions: ImageBitmapOptions | undefined;
+
+            if (typeof maxDim === 'number' && maxDim > 0) {
+                const longEdge = Math.max(w, h);
+                if (longEdge > maxDim) {
+                    const scale = maxDim / longEdge;
+                    bitmapOptions = {
+                        resizeWidth: Math.max(1, Math.round(w * scale)),
+                        resizeHeight: Math.max(1, Math.round(h * scale)),
+                        resizeQuality: 'high'
+                    };
+                }
+            }
+
             global
-                .createImageBitmap(img)
+                .createImageBitmap(img, bitmapOptions)
                 .then(function (bitmap) {
                     img.src = '';
                     done(bitmap);

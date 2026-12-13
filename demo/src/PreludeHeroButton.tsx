@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { PRELUDE_HERO_DESKTOP, PRELUDE_HERO_MOBILE } from './buildImagePaths.js';
+import { useActivateGuard } from './activateGuard.js';
 import { useCoarsePointer } from './useCoarsePointer.js';
 import { VIEWER_COPY } from './viewerCopy.js';
 
@@ -17,14 +18,7 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
     const [active, setActive] = useState(false);
     const [target, setTarget] = useState<TargetMotion>(CENTER);
 
-    const activate = useCallback(
-        (event: ReactPointerEvent<HTMLButtonElement>) => {
-            event.preventDefault();
-            event.stopPropagation();
-            onActivate();
-        },
-        [onActivate]
-    );
+    const activate = useActivateGuard(onActivate);
 
     const updateTarget = useCallback((clientX: number, clientY: number) => {
         const node = heroRef.current;
@@ -97,7 +91,7 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
                     setActive(false);
                     resetTarget();
                 }}
-                onPointerUp={activate}
+                onClick={activate}
             >
                 <picture className="prelude__picture">
                     <source media="(max-width: 47.99rem)" srcSet={PRELUDE_HERO_MOBILE} type="image/webp" />
@@ -126,7 +120,7 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
 
             {coarse ? (
                 <>
-                    <button type="button" className="prelude__mobile-cta-btn" onPointerUp={activate}>
+                    <button type="button" className="prelude__mobile-cta-btn" onClick={activate}>
                         {VIEWER_COPY.preludeMobileCta}
                     </button>
                     <p className="prelude__mobile-cta-sub">{VIEWER_COPY.preludeMobileSub}</p>

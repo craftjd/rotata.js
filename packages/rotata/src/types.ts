@@ -13,6 +13,11 @@ export interface RotataOptions {
     requireClickToLoad?: boolean;
     prefetchCount?: number;
     loadConcurrency?: number | null;
+    /**
+     * Max longest edge (px) when decoding to ImageBitmap.
+     * Lowers GPU memory on phones; omit to decode at full resolution.
+     */
+    decodeMaxDimension?: number;
     clickDebounceMs?: number;
     beforeInit?: (root: HTMLElement) => void;
     afterInit?: (root: HTMLElement) => void;

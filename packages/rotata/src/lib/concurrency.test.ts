@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createConcurrencyPool, getLoadConcurrency } from './concurrency.js';
+import { createConcurrencyPool, getDecodeMaxDimension, getLoadConcurrency } from './concurrency.js';
 
 describe('createConcurrencyPool', () => {
     it('never exceeds the concurrency limit', () => {
@@ -29,14 +29,21 @@ describe('createConcurrencyPool', () => {
 
 describe('getLoadConcurrency', () => {
     it('throttles on low memory devices', () => {
-        expect(getLoadConcurrency({ deviceMemory: 2, hardwareConcurrency: 8 })).toBe(3);
+        expect(getLoadConcurrency({ deviceMemory: 2, hardwareConcurrency: 8 })).toBe(2);
     });
 
     it('throttles on low core count', () => {
-        expect(getLoadConcurrency({ deviceMemory: 8, hardwareConcurrency: 2 })).toBe(4);
+        expect(getLoadConcurrency({ deviceMemory: 8, hardwareConcurrency: 2 })).toBe(3);
     });
 
     it('defaults to 6 on capable hardware', () => {
         expect(getLoadConcurrency({ deviceMemory: 8, hardwareConcurrency: 8 })).toBe(6);
+    });
+});
+
+describe('getDecodeMaxDimension', () => {
+    it('caps decode size on phones and low-memory devices', () => {
+        expect(getDecodeMaxDimension({ deviceMemory: 4 })).toBe(1024);
+        expect(getDecodeMaxDimension({ deviceMemory: 8 })).toBeUndefined();
     });
 });

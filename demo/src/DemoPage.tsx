@@ -39,6 +39,7 @@ export function DemoPage() {
     const [live, setLive] = useState(embed);
     const [viewportMode, setViewportMode] = useState<'full' | 'phone'>('full');
     const rotataInstanceRef = useRef<RotataInstance | null>(null);
+    const [rotataLoadReady, setRotataLoadReady] = useState(false);
     const [phase, setPhase] = useState<ViewerPhase>(embed ? 'loading' : 'idle');
     const [loadPercent, setLoadPercent] = useState(0);
 
@@ -114,6 +115,35 @@ export function DemoPage() {
         setLive(true);
         setViewportMode('full');
     }, [capable]);
+
+    /** Phones: paint immersive chrome before the 72-frame decode spike. */
+    useEffect(() => {
+        if (!isMobilePhone || embed) {
+            return;
+        }
+        if (!live) {
+            setRotataLoadReady(false);
+            return;
+        }
+        let cancelled = false;
+        const raf = window.requestAnimationFrame(() => {
+            if (!cancelled) {
+                setRotataLoadReady(true);
+            }
+        });
+        return () => {
+            cancelled = true;
+            window.cancelAnimationFrame(raf);
+        };
+    }, [live, embed, isMobilePhone]);
+
+    /** Desktop/tablet: keep viewer in DOM when hidden. Phones: mount only while live (defer one frame). */
+    const rotataMounted =
+        embed || (viewerMounted && !isMobilePhone) || (isMobilePhone && live && rotataLoadReady);
+    /** Prefetch duplicates in-flight decodes on mobile and worsens iOS memory spikes. */
+    const framePrefetch = isMobilePhone ? 0 : 12;
+    const frameLoadConcurrency = isMobilePhone ? 2 : undefined;
+    const frameDecodeMax = isMobilePhone ? 1024 : undefined;
 
     const showBadge = live && (loadPercent >= 100 || phase === 'ready');
     const showImmersive = embed || live;
@@ -214,6 +244,8 @@ export function DemoPage() {
                         className="immersive"
                         id={showImmersive ? 'device-view' : undefined}
                         hidden={!showImmersive}
+                        inert={!showImmersive}
+                        aria-hidden={!showImmersive}
                         aria-label={A11Y.deviceView}
                     >
                         {!embed ? (
@@ -260,7 +292,7 @@ export function DemoPage() {
                             <div className="immersive__viewer">
                                 {!capable ? (
                                     <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
-                                ) : (
+                                ) : rotataMounted ? (
                                     <Rotata
                                         instanceRef={rotataInstanceRef}
                                         id={embed ? 'rotata-embed' : 'rotata'}
@@ -269,14 +301,16 @@ export function DemoPage() {
                                         images={FRAME_COUNT}
                                         sensitivity={8}
                                         requireClickToLoad={false}
-                                        prefetchCount={12}
+                                        prefetchCount={framePrefetch}
+                                        loadConcurrency={frameLoadConcurrency}
+                                        decodeMaxDimension={frameDecodeMax}
                                         posterSrc={POSTER}
                                         posterAlt={VIEWER_COPY.posterAlt}
                                         onLoadProgress={onLoadProgress}
                                         onReady={onReady}
                                         onFirstDrag={onFirstDrag}
                                     />
-                                )}
+                                ) : null}
 
                                 {live ? (
                                     <span

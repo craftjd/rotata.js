@@ -37,12 +37,21 @@ export function getLoadConcurrency(hints: LoadConcurrencyHints = {}): number {
     const cores = hints.hardwareConcurrency ?? getNavigatorNumber('hardwareConcurrency');
 
     if (typeof memory === 'number' && memory <= 2) {
-        return 3;
+        return 2;
     }
     if (typeof cores === 'number' && cores <= 2) {
-        return 4;
+        return 3;
     }
     return 6;
+}
+
+/** Suggested ImageBitmap decode cap for narrow / low-memory devices. */
+export function getDecodeMaxDimension(hints: LoadConcurrencyHints = {}): number | undefined {
+    const memory = hints.deviceMemory ?? getNavigatorNumber('deviceMemory');
+    if (typeof memory === 'number' && memory <= 4) {
+        return 1024;
+    }
+    return undefined;
 }
 
 function getNavigatorNumber(key: 'deviceMemory' | 'hardwareConcurrency'): number | undefined {

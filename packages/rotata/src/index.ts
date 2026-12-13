@@ -15,6 +15,7 @@ export {
     frameIndexFromAngle,
     findClosestDivisor,
     getFrameLayout,
+    getDecodeMaxDimension,
     getLoadConcurrency,
     loadProgressPercent,
     normalizeAngle,
