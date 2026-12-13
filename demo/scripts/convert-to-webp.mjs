@@ -1,7 +1,8 @@
 /**
  * Batch-convert demo 360° JPEG masters to deployable WebP (quality 84, effort 3).
  * Input:  demo/frames/masters/Karie_360_*.jpg (excludes prelude-context — use images:prelude)
- * Output: demo/public/frames/*.webp  (Vite static assets → /frames/…)
+ * Output: demo/public/frames/*.webp
+ *         demo/public/frames/mobile-1280/*.webp  (1280px max edge, phones)
  *
  * Run: npm run images:webp -w demo
  */
@@ -25,13 +26,16 @@ try {
 
 const QUALITY = 84;
 const EFFORT = 3;
+const MOBILE_MAX_EDGE = 1280;
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const demoDir = path.resolve(scriptDir, '..');
 const mastersDir = path.resolve(demoDir, 'frames/masters');
 const outputDir = path.resolve(demoDir, 'public/frames');
+const mobileOutputDir = path.resolve(outputDir, 'mobile-1280');
 
 await mkdir(outputDir, { recursive: true });
+await mkdir(mobileOutputDir, { recursive: true });
 
 const entries = await readdir(mastersDir, { withFileTypes: true });
 const jpegs = entries
@@ -47,19 +51,32 @@ if (!jpegs.length) {
 
 let totalIn = 0;
 let totalOut = 0;
+let mobileOut = 0;
 
 for (const name of jpegs) {
     const inputPath = path.join(mastersDir, name);
-    const outputPath = path.join(outputDir, name.replace(/\.jpe?g$/i, '.webp'));
+    const webpName = name.replace(/\.jpe?g$/i, '.webp');
+    const outputPath = path.join(outputDir, webpName);
+    const mobilePath = path.join(mobileOutputDir, webpName);
     const inStat = await stat(inputPath);
-    await sharp(inputPath).webp({ quality: QUALITY, effort: EFFORT }).toFile(outputPath);
+    const base = sharp(inputPath);
+    await base.clone().webp({ quality: QUALITY, effort: EFFORT }).toFile(outputPath);
+    await base
+        .clone()
+        .resize(MOBILE_MAX_EDGE, MOBILE_MAX_EDGE, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: QUALITY, effort: EFFORT })
+        .toFile(mobilePath);
     const outStat = await stat(outputPath);
+    const mobStat = await stat(mobilePath);
     totalIn += inStat.size;
     totalOut += outStat.size;
+    mobileOut += mobStat.size;
     const ratio = Math.round((outStat.size / inStat.size) * 100);
-    console.log(`${name} → public/frames/${path.basename(outputPath)} (${ratio}% of JPEG size)`);
+    console.log(
+        `${name} → public/frames/${webpName} (${ratio}% of JPEG); mobile-1280 ${(mobStat.size / 1024).toFixed(0)} KiB`
+    );
 }
 
 console.log(
-    `Done: ${jpegs.length} frames, ${(totalIn / 1e6).toFixed(2)} MB JPEG → ${(totalOut / 1e6).toFixed(2)} MB WebP`
+    `Done: ${jpegs.length} frames, ${(totalIn / 1e6).toFixed(2)} MB JPEG → ${(totalOut / 1e6).toFixed(2)} MB WebP + ${(mobileOut / 1e6).toFixed(2)} MB mobile-1280`
 );

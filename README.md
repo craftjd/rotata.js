@@ -53,7 +53,7 @@ The development server runs on port `5173`.
 | `npm run build:demo`     | Build the demo                                                                          |
 | `npm run lint`           | Run ESLint                                                                              |
 | `npm run format:check`   | Check formatting                                                                        |
-| `npm run images:webp`    | Convert the 360° image sequence to WebP                                                 |
+| `npm run images:webp`    | Convert 360° masters to WebP (`public/frames/` + phone `public/frames/mobile-1280/`)    |
 | `npm run images:prelude` | Generate the desktop and mobile prelude images                                          |
 
 `npm run ci:full` runs the same main checks used by the GitHub Actions workflow.
