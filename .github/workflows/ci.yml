@@ -2,9 +2,9 @@ name: CI
 
 on:
     push:
-        branches: [main, design/2028-demo]
+        branches: [main]
     pull_request:
-        branches: [main, design/2028-demo]
+        branches: [main]
 
 jobs:
     verify:

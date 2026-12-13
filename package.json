@@ -14,7 +14,7 @@
         "images:prelude": "npm run images:prelude -w demo",
         "dev:demo": "npm run dev -w demo",
         "test": "npm run test -w rotata && npm run test -w @rotata/react",
-        "typecheck": "npm run typecheck -w rotata && npm run typecheck -w @rotata/react",
+        "typecheck": "npm run typecheck -w rotata && npm run build -w rotata && npm run typecheck -w @rotata/react",
         "ci": "npm run typecheck && npm run test:coverage && npm run build",
         "ci:full": "npm run ci && npm run build:demo",
         "lint": "eslint \"packages/*/src/**/*.{ts,tsx}\" \"demo/src/**/*.{ts,tsx}\"",
