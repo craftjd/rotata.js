@@ -152,10 +152,7 @@ export function DemoPage() {
 
                 {!embed ? (
                     <article
-                        className={[
-                            'prelude',
-                            showPreludeUnderlay ? 'prelude--underlay' : ''
-                        ]
+                        className={['prelude', showPreludeUnderlay ? 'prelude--underlay' : '']
                             .filter(Boolean)
                             .join(' ')}
                         id={showPreludePrimary ? 'device-view' : undefined}
@@ -225,7 +222,11 @@ export function DemoPage() {
                                     {VIEWER_COPY.exitLive}
                                 </button>
                                 {isMobilePhone ? null : (
-                                    <div className="immersive__dock" role="toolbar" aria-label={A11Y.previewToolbar}>
+                                    <div
+                                        className="immersive__dock"
+                                        role="toolbar"
+                                        aria-label={A11Y.previewToolbar}
+                                    >
                                         <button
                                             type="button"
                                             className={[

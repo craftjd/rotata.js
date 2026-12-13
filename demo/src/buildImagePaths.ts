@@ -11,11 +11,7 @@ export const FRAME_PUBLIC_BASE = '/frames';
 export const PRELUDE_HERO_DESKTOP = `${FRAME_PUBLIC_BASE}/prelude-context-desktop.webp`;
 export const PRELUDE_HERO_MOBILE = `${FRAME_PUBLIC_BASE}/prelude-context-mobile.webp`;
 
-export function frameAssetPath(
-    index1Based: number,
-    basePath = FRAME_PUBLIC_BASE,
-    ext = 'webp'
-): string {
+export function frameAssetPath(index1Based: number, basePath = FRAME_PUBLIC_BASE, ext = 'webp'): string {
     return `${basePath}/${FRAME_BASENAME}_${padFrame(index1Based)}.${ext}`;
 }
 

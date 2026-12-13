@@ -317,14 +317,8 @@ class Rotata {
         const prevH = this.canvas.height;
         let preserved = false;
 
-        if (
-            prevW > 0 &&
-            prevH > 0 &&
-            this.properties.readyToRotate &&
-            this.displayFrameIndex >= 0
-        ) {
-            const snapshot =
-                typeof document !== 'undefined' ? document.createElement('canvas') : null;
+        if (prevW > 0 && prevH > 0 && this.properties.readyToRotate && this.displayFrameIndex >= 0) {
+            const snapshot = typeof document !== 'undefined' ? document.createElement('canvas') : null;
             const snapshotCtx = snapshot?.getContext('2d');
             if (snapshot && snapshotCtx) {
                 snapshot.width = prevW;
@@ -421,11 +415,7 @@ class Rotata {
         this.lastTick = timestamp;
 
         if (!this.isDragging) {
-            this.velocity = this.spinSampler.decayVelocity(
-                this.velocity,
-                this.settings.friction ?? 0.76,
-                dt
-            );
+            this.velocity = this.spinSampler.decayVelocity(this.velocity, this.settings.friction ?? 0.76, dt);
         }
 
         if (this.properties.isPlaying) {

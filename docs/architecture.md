@@ -18,13 +18,13 @@ The core package lives in `packages/rotata`.
 
 The viewer lifecycle is coordinated by `src/rotata.ts`. Supporting logic is separated into modules under `src/lib/`, including:
 
-| Concern | Responsibility |
-| --- | --- |
-| Angles | Convert interaction position into a frame selection |
-| Motion | Track pointer movement and calculate fling/decay behavior |
-| Frames | Select and manage frames from the image sequence |
-| Loading | Coordinate image loading and concurrent work |
-| Layout | Size and position the canvas and viewer elements |
+| Concern | Responsibility                                            |
+| ------- | --------------------------------------------------------- |
+| Angles  | Convert interaction position into a frame selection       |
+| Motion  | Track pointer movement and calculate fling/decay behavior |
+| Frames  | Select and manage frames from the image sequence          |
+| Loading | Coordinate image loading and concurrent work              |
+| Layout  | Size and position the canvas and viewer elements          |
 
 Keeping these concerns separate makes the interaction and rendering calculations easier to test without requiring every test to exercise the full DOM integration.
 

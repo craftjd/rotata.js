@@ -16,9 +16,7 @@ try {
 } catch (error) {
     const code = error && typeof error === 'object' && 'code' in error ? error.code : '';
     if (code === 'ERR_MODULE_NOT_FOUND') {
-        console.error(
-            'Cannot load sharp. From the repo root run:\n  npm install sharp@0.34.5 -w demo'
-        );
+        console.error('Cannot load sharp. From the repo root run:\n  npm install sharp@0.34.5 -w demo');
         process.exit(1);
     }
     throw error;
@@ -67,12 +65,8 @@ function coverCropPipeline(targetWidth, targetHeight) {
     }
     const maxLeft = sourceWidth - cropWidth;
     const maxTop = sourceHeight - cropHeight;
-    const left = Math.round(
-        Math.min(Math.max(CROP_POSITION.left * sourceWidth - cropWidth / 2, 0), maxLeft)
-    );
-    const top = Math.round(
-        Math.min(Math.max(CROP_POSITION.top * sourceHeight - cropHeight / 2, 0), maxTop)
-    );
+    const left = Math.round(Math.min(Math.max(CROP_POSITION.left * sourceWidth - cropWidth / 2, 0), maxLeft));
+    const top = Math.round(Math.min(Math.max(CROP_POSITION.top * sourceHeight - cropHeight / 2, 0), maxTop));
 
     return rotated
         .clone()
@@ -82,9 +76,7 @@ function coverCropPipeline(targetWidth, targetHeight) {
 
 async function writeVariant({ width, height, name }) {
     const outputPath = path.join(outputDir, name);
-    await coverCropPipeline(width, height)
-        .webp({ quality: QUALITY, effort: EFFORT })
-        .toFile(outputPath);
+    await coverCropPipeline(width, height).webp({ quality: QUALITY, effort: EFFORT }).toFile(outputPath);
     const outStat = await stat(outputPath);
     const inStat = await stat(inputPath);
     console.log(

@@ -84,7 +84,9 @@ export function ProductRail() {
                                 type="button"
                                 className={[
                                     'product-rail__fit',
-                                    household === PRODUCT.selectedHousehold ? 'product-rail__fit--selected' : ''
+                                    household === PRODUCT.selectedHousehold
+                                        ? 'product-rail__fit--selected'
+                                        : ''
                                 ]
                                     .filter(Boolean)
                                     .join(' ')}

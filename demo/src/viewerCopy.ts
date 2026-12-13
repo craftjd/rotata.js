@@ -2,8 +2,7 @@
 export const VIEWER_COPY = {
     enable: 'Tap or click the photo to open the 360° view',
     loading: 'Getting your view ready',
-    preludePosterAlt:
-        'Smart pill dispenser on a kitchen counter beside a mug and fruit bowl',
+    preludePosterAlt: 'Smart pill dispenser on a kitchen counter beside a mug and fruit bowl',
     posterAlt: 'Smart pill dispenser — front three-quarter product render',
     hintIdle: '360° viewer library for product pages',
     hintActive: 'Drag left or right to turn the product',

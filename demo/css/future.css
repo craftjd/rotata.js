@@ -315,21 +315,21 @@ html:has(.demo-future.demo--prelude) body {
         ),
         /* Top: +20% reach (47% → 67%), bottom hold clear to 94%, regressive at both ends */
         linear-gradient(
-            to bottom,
-            var(--prelude-fade) 0%,
-            var(--prelude-fade) 2%,
-            color-mix(in oklab, var(--prelude-fade) 88%, transparent) 5%,
-            color-mix(in oklab, var(--prelude-fade) 68%, transparent) 10%,
-            color-mix(in oklab, var(--prelude-fade) 48%, transparent) 18%,
-            color-mix(in oklab, var(--prelude-fade) 30%, transparent) 28%,
-            color-mix(in oklab, var(--prelude-fade) 16%, transparent) 40%,
-            color-mix(in oklab, var(--prelude-fade) 6%, transparent) 54%,
-            transparent 67%,
-            transparent 94%,
-            color-mix(in oklab, var(--prelude-fade) 22%, transparent) 96%,
-            color-mix(in oklab, var(--prelude-fade) 55%, transparent) 98%,
-            var(--prelude-fade) 100%
-        ),
+                to bottom,
+                var(--prelude-fade) 0%,
+                var(--prelude-fade) 2%,
+                color-mix(in oklab, var(--prelude-fade) 88%, transparent) 5%,
+                color-mix(in oklab, var(--prelude-fade) 68%, transparent) 10%,
+                color-mix(in oklab, var(--prelude-fade) 48%, transparent) 18%,
+                color-mix(in oklab, var(--prelude-fade) 30%, transparent) 28%,
+                color-mix(in oklab, var(--prelude-fade) 16%, transparent) 40%,
+                color-mix(in oklab, var(--prelude-fade) 6%, transparent) 54%,
+                transparent 67%,
+                transparent 94%,
+                color-mix(in oklab, var(--prelude-fade) 22%, transparent) 96%,
+                color-mix(in oklab, var(--prelude-fade) 55%, transparent) 98%,
+                var(--prelude-fade) 100%
+            ),
         radial-gradient(
             ellipse 94% 92% at 50% 46%,
             transparent 18%,
@@ -953,8 +953,7 @@ html:has(.demo-future.demo--prelude) body {
     .demo-future:not(.demo--phone-frame) .product-rail {
         min-height: min-content;
         justify-content: flex-start;
-        padding: clamp(2.15rem, 3.8vw, 3rem) clamp(1.85rem, 2.8vw, 2.35rem)
-            clamp(2rem, 3vw, 2.75rem);
+        padding: clamp(2.15rem, 3.8vw, 3rem) clamp(1.85rem, 2.8vw, 2.35rem) clamp(2rem, 3vw, 2.75rem);
     }
 }
 

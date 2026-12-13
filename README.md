@@ -6,12 +6,12 @@ The viewer renders a sequence of product images to a canvas and supports pointer
 
 ## Project structure
 
-| Package or directory | Purpose |
-| --- | --- |
-| `packages/rotata` | Viewer implementation, browser entry point, and framework-independent API |
-| `packages/react` | React component and hook for integrating the viewer |
-| `demo/` | Vite application demonstrating the viewer in a product-page layout |
-| `docs/` | Architecture and implementation notes |
+| Package or directory | Purpose                                                                   |
+| -------------------- | ------------------------------------------------------------------------- |
+| `packages/rotata`    | Viewer implementation, browser entry point, and framework-independent API |
+| `packages/react`     | React component and hook for integrating the viewer                       |
+| `demo/`              | Vite application demonstrating the viewer in a product-page layout        |
+| `docs/`              | Architecture and implementation notes                                     |
 
 The core implementation is in `packages/rotata/src/`. The smaller modules in `src/lib/` contain the interaction, frame, loading, and layout logic. The viewer lifecycle and DOM integration are coordinated by `src/rotata.ts`.
 
@@ -44,17 +44,17 @@ The development server runs on port `5173`.
 
 ## Useful commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev:demo` | Start the Vite demo |
-| `npm run test` | Run the test suite |
-| `npm run ci:full` | Run linting, formatting checks, type checking, coverage checks, and package/demo builds |
-| `npm run build` | Build the packages |
-| `npm run build:demo` | Build the demo |
-| `npm run lint` | Run ESLint |
-| `npm run format:check` | Check formatting |
-| `npm run images:webp` | Convert the 360° image sequence to WebP |
-| `npm run images:prelude` | Generate the desktop and mobile prelude images |
+| Command                  | Purpose                                                                                 |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| `npm run dev:demo`       | Start the Vite demo                                                                     |
+| `npm run test`           | Run the test suite                                                                      |
+| `npm run ci:full`        | Run linting, formatting checks, type checking, coverage checks, and package/demo builds |
+| `npm run build`          | Build the packages                                                                      |
+| `npm run build:demo`     | Build the demo                                                                          |
+| `npm run lint`           | Run ESLint                                                                              |
+| `npm run format:check`   | Check formatting                                                                        |
+| `npm run images:webp`    | Convert the 360° image sequence to WebP                                                 |
+| `npm run images:prelude` | Generate the desktop and mobile prelude images                                          |
 
 `npm run ci:full` runs the same main checks used by the GitHub Actions workflow.
 
@@ -74,7 +74,7 @@ The core package exposes `createRotata` for creating a viewer instance. It also 
 import { createRotata } from 'rotata';
 
 const viewer = createRotata(element, {
-  imagePaths
+    imagePaths
 });
 ```
 

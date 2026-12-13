@@ -100,11 +100,7 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
                 onPointerUp={activate}
             >
                 <picture className="prelude__picture">
-                    <source
-                        media="(max-width: 47.99rem)"
-                        srcSet={PRELUDE_HERO_MOBILE}
-                        type="image/webp"
-                    />
+                    <source media="(max-width: 47.99rem)" srcSet={PRELUDE_HERO_MOBILE} type="image/webp" />
                     <img
                         className="prelude__image"
                         src={PRELUDE_HERO_DESKTOP}
@@ -136,7 +132,11 @@ export function PreludeHeroButton({ onActivate }: { onActivate: () => void }) {
                     <p className="prelude__mobile-cta-sub">{VIEWER_COPY.preludeMobileSub}</p>
                 </>
             ) : (
-                <p className={['prelude__hint', active ? 'prelude__hint--visible' : ''].filter(Boolean).join(' ')}>
+                <p
+                    className={['prelude__hint', active ? 'prelude__hint--visible' : '']
+                        .filter(Boolean)
+                        .join(' ')}
+                >
                     {VIEWER_COPY.preludeHint}
                 </p>
             )}
