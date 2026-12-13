@@ -81,6 +81,11 @@ html:has(.demo-future.demo--prelude) body {
     scrollbar-color: color-mix(in oklab, var(--launch-ink) 22%, transparent) transparent;
 }
 
+.demo-future .prelude[hidden],
+.demo-future .immersive[hidden] {
+    display: none !important;
+}
+
 .demo-future .prelude {
     flex: 1;
     min-height: 0;
@@ -219,20 +224,35 @@ html:has(.demo-future.demo--prelude) body {
 }
 
 .demo-future .prelude__pedestal {
+    --prelude-fade: var(--body-bg);
     position: relative;
     z-index: 1;
     width: min(100%, 55.2rem);
     margin: clamp(5.5rem, 18vh, 8rem) auto 0;
 }
 
-.demo-future .prelude__glow {
-    position: relative;
-    padding: 0;
-    background: transparent;
+.demo-future .prelude__pedestal::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: clamp(0.5rem, 6%, 1.75rem);
+    z-index: 0;
+    width: min(94%, 46rem);
+    height: clamp(3.25rem, 22%, 7rem);
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse 100% 100% at 50% 50%,
+        color-mix(in oklab, #ffffff 88%, var(--launch-accent-soft) 12%) 0%,
+        color-mix(in oklab, #ffffff 42%, var(--body-bg) 58%) 45%,
+        transparent 72%
+    );
+    filter: blur(10px);
 }
 
 .demo-future .prelude__hero {
     position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
     margin: 0;
@@ -240,61 +260,99 @@ html:has(.demo-future.demo--prelude) body {
     border: 0;
     cursor: pointer;
     background: transparent;
-    touch-action: pan-y;
+    touch-action: manipulation;
 }
 
-.demo-future .prelude__media {
+.demo-future .prelude__picture {
     display: block;
     position: relative;
-    z-index: 1;
     width: 100%;
     line-height: 0;
-    -webkit-mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.45) 2%,
-        #000 8%,
-        #000 72%,
-        rgba(0, 0, 0, 0.85) 88%,
-        transparent 100%
+    overflow: hidden;
+    -webkit-mask-image: radial-gradient(
+        ellipse 98% 96% at 50% 47%,
+        #000 22%,
+        rgba(0, 0, 0, 0.94) 38%,
+        rgba(0, 0, 0, 0.72) 52%,
+        rgba(0, 0, 0, 0.38) 68%,
+        transparent 92%
     );
-    mask-image: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(0, 0, 0, 0.45) 2%,
-        #000 8%,
-        #000 72%,
-        rgba(0, 0, 0, 0.85) 88%,
-        transparent 100%
+    mask-image: radial-gradient(
+        ellipse 98% 96% at 50% 47%,
+        #000 22%,
+        rgba(0, 0, 0, 0.94) 38%,
+        rgba(0, 0, 0, 0.72) 52%,
+        rgba(0, 0, 0, 0.38) 68%,
+        transparent 92%
     );
 }
 
-.demo-future .prelude__media::after {
+.demo-future .prelude__picture::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    z-index: 2;
-    height: clamp(2.5rem, 14%, 5rem);
+    inset: 0;
     pointer-events: none;
-    background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--body-bg) 35%, transparent));
-}
-
-.demo-future .prelude__hero--active .prelude__target-ring {
-    border-width: 2px;
-    border-color: color-mix(in oklab, var(--launch-accent) 88%, transparent);
+    background:
+        /* Sides: fast edge, long regressive fade (~20% more encroach vs 44/56 → ~48/52) */
+        linear-gradient(
+            to right,
+            var(--prelude-fade) 0%,
+            var(--prelude-fade) 2%,
+            color-mix(in oklab, var(--prelude-fade) 92%, transparent) 5%,
+            color-mix(in oklab, var(--prelude-fade) 72%, transparent) 11%,
+            color-mix(in oklab, var(--prelude-fade) 52%, transparent) 19%,
+            color-mix(in oklab, var(--prelude-fade) 34%, transparent) 28%,
+            color-mix(in oklab, var(--prelude-fade) 18%, transparent) 38%,
+            transparent 48%,
+            transparent 52%,
+            color-mix(in oklab, var(--prelude-fade) 18%, transparent) 62%,
+            color-mix(in oklab, var(--prelude-fade) 34%, transparent) 72%,
+            color-mix(in oklab, var(--prelude-fade) 52%, transparent) 81%,
+            color-mix(in oklab, var(--prelude-fade) 72%, transparent) 89%,
+            color-mix(in oklab, var(--prelude-fade) 92%, transparent) 95%,
+            var(--prelude-fade) 98%,
+            var(--prelude-fade) 100%
+        ),
+        /* Top: +20% reach (47% → 67%), bottom hold clear to 94%, regressive at both ends */
+        linear-gradient(
+            to bottom,
+            var(--prelude-fade) 0%,
+            var(--prelude-fade) 2%,
+            color-mix(in oklab, var(--prelude-fade) 88%, transparent) 5%,
+            color-mix(in oklab, var(--prelude-fade) 68%, transparent) 10%,
+            color-mix(in oklab, var(--prelude-fade) 48%, transparent) 18%,
+            color-mix(in oklab, var(--prelude-fade) 30%, transparent) 28%,
+            color-mix(in oklab, var(--prelude-fade) 16%, transparent) 40%,
+            color-mix(in oklab, var(--prelude-fade) 6%, transparent) 54%,
+            transparent 67%,
+            transparent 94%,
+            color-mix(in oklab, var(--prelude-fade) 22%, transparent) 96%,
+            color-mix(in oklab, var(--prelude-fade) 55%, transparent) 98%,
+            var(--prelude-fade) 100%
+        ),
+        radial-gradient(
+            ellipse 94% 92% at 50% 46%,
+            transparent 18%,
+            color-mix(in oklab, var(--prelude-fade) 28%, transparent) 42%,
+            color-mix(in oklab, var(--prelude-fade) 62%, transparent) 62%,
+            color-mix(in oklab, var(--prelude-fade) 90%, transparent) 82%,
+            var(--prelude-fade) 100%
+        );
 }
 
 .demo-future .prelude__image {
     display: block;
     width: 100%;
-    max-height: min(66.24vh, 35.88rem);
-    margin: 0 auto;
-    object-fit: contain;
-    object-position: center;
-    /* JPEG white → scene gradient; removes hard rectangular matting */
-    mix-blend-mode: multiply;
+    max-height: min(58vh, 32rem);
+    object-fit: cover;
+    object-position: center 46%;
+}
+
+@media (max-width: 47.99rem) {
+    .demo-future .prelude__image {
+        max-height: min(52vh, 28rem);
+        aspect-ratio: 4 / 5;
+    }
 }
 
 .demo-future .prelude__target {
@@ -309,7 +367,8 @@ html:has(.demo-future.demo--prelude) body {
         transform 160ms ease-out;
 }
 
-.demo-future .prelude__target-ring {
+.demo-future .prelude__target::before {
+    content: '';
     position: absolute;
     inset: 0;
     border-radius: 50%;
@@ -319,12 +378,18 @@ html:has(.demo-future.demo--prelude) body {
         border-width 200ms ease;
 }
 
-.demo-future .prelude__target-core {
+.demo-future .prelude__target::after {
+    content: '';
     position: absolute;
     inset: 0.68rem;
     border-radius: 50%;
     background: color-mix(in oklab, var(--launch-accent) 90%, #fff);
     box-shadow: 0 0 0 4px color-mix(in oklab, var(--launch-accent) 14%, transparent);
+}
+
+.demo-future .prelude__hero--active .prelude__target::before {
+    border-width: 2px;
+    border-color: color-mix(in oklab, var(--launch-accent) 88%, transparent);
 }
 
 .demo-future .prelude__hint {
@@ -345,6 +410,84 @@ html:has(.demo-future.demo--prelude) body {
 .demo-future .prelude__hint--visible {
     opacity: 1;
     transform: translateY(0);
+}
+
+.demo-future .prelude__tap-badge {
+    position: absolute;
+    right: clamp(0.65rem, 4vw, 1.15rem);
+    bottom: clamp(0.65rem, 4vw, 1.15rem);
+    z-index: 4;
+    padding: 0.42rem 0.72rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    background: var(--launch-accent-strong);
+    border-radius: 999px;
+    box-shadow:
+        0 0 0 3px color-mix(in oklab, var(--launch-accent) 22%, transparent),
+        0 10px 28px color-mix(in oklab, var(--launch-accent-strong) 32%, transparent);
+    pointer-events: none;
+}
+
+.demo-future .prelude__mobile-cta-btn {
+    position: relative;
+    z-index: 1;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0.85rem 0 0;
+    padding: 0.85rem 1.15rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+    background: linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--launch-accent-warm) 92%, #fff) 0%,
+        var(--launch-accent-strong) 100%
+    );
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 12px 32px color-mix(in oklab, var(--launch-accent-strong) 28%, transparent);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.demo-future .prelude__mobile-cta-btn:active {
+    transform: scale(0.985);
+}
+
+.demo-future .prelude__mobile-cta-sub {
+    position: relative;
+    z-index: 1;
+    margin: 0.45rem 0 0;
+    padding: 0 0.35rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--launch-muted);
+}
+
+.demo-future .prelude__hero--touch .prelude__target::before {
+    border-width: 2px;
+    border-color: color-mix(in oklab, var(--launch-accent) 88%, transparent);
+    animation: prelude-target-pulse 2.1s ease-in-out infinite;
+}
+
+@keyframes prelude-target-pulse {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.14);
+        opacity: 0.82;
+    }
 }
 
 .demo-future .prelude__aside {
@@ -538,24 +681,45 @@ html:has(.demo-future.demo--prelude) body {
     }
 }
 
-/* ——— Immersive product page ——— */
+/* Phone-stage dim: frosted veil over prelude underlay (non-dismissible). */
 
-.demo-future .immersive__backdrop {
+.demo-future .launch__stage-veil {
     position: fixed;
     inset: 0;
-    z-index: 40;
-    border: 0;
-    margin: 0;
-    padding: 0;
-    cursor: pointer;
-    background: color-mix(in oklab, var(--launch-ink) 18%, transparent);
+    z-index: 25;
+    pointer-events: none;
+    background: color-mix(in oklab, #e8e8ed 62%, transparent);
+    backdrop-filter: blur(26px) saturate(1.12) brightness(1.04);
+    -webkit-backdrop-filter: blur(26px) saturate(1.12) brightness(1.04);
 }
+
+.demo-future.demo--phone-stage .prelude--underlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+.demo-future.demo--phone-stage .prelude--underlay[hidden] {
+    display: none !important;
+}
+
+.demo-future.demo--phone-stage .prelude--underlay .prelude__footer-link {
+    pointer-events: none;
+}
+
+/* ——— Immersive product page ——— */
 
 .demo-future .immersive {
     position: fixed;
     inset: max(0.35rem, env(safe-area-inset-top)) max(0.35rem, env(safe-area-inset-right))
         max(0.35rem, env(safe-area-inset-bottom)) max(0.35rem, env(safe-area-inset-left));
-    z-index: 41;
+    z-index: 30;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -666,9 +830,8 @@ html:has(.demo-future.demo--prelude) body {
 .demo-future .immersive__body {
     flex: 1;
     min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(min(38vh, 20rem), 1fr) auto;
+    display: flex;
+    flex-direction: column;
     overflow-x: hidden;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -677,22 +840,29 @@ html:has(.demo-future.demo--prelude) body {
 }
 
 .demo-future .immersive__viewer {
-    grid-row: 1;
     position: relative;
-    min-height: min(42vh, 22rem);
+    z-index: 1;
+    flex: 0 0 auto;
     display: flex;
     flex-direction: column;
+    height: clamp(16.5rem, 40vh, 22rem);
+    max-height: clamp(16.5rem, 40vh, 22rem);
+    overflow: hidden;
     background: #fff;
 }
 
 .demo-future .immersive__story {
-    grid-row: 2;
+    position: relative;
+    z-index: 2;
+    flex: 0 0 auto;
+    min-height: min-content;
     background: var(--product-rail-bg);
     border-top: 1px solid color-mix(in oklab, var(--launch-accent-strong) 12%, var(--product-rail-bg));
 }
 
 @media (min-width: 56rem) {
     .demo-future:not(.demo--phone-frame) .immersive__body {
+        display: grid;
         grid-template-rows: minmax(0, 1fr);
         grid-template-columns: minmax(0, 1fr) minmax(18.5rem, 22.5rem);
         overflow: hidden;
@@ -724,15 +894,11 @@ html:has(.demo-future.demo--prelude) body {
     }
 }
 
-.demo-future.demo--phone-frame .immersive__body {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(17rem, 1.2fr) auto;
-}
-
 .demo-future.demo--phone-frame .immersive__viewer {
     padding: 1.25rem var(--immersive-gutter) 1.35rem;
     box-sizing: border-box;
-    min-height: min(48vh, 20rem);
+    height: clamp(15rem, 44vh, 19rem);
+    max-height: clamp(15rem, 44vh, 19rem);
 }
 
 .demo-future.demo--phone-frame .immersive__viewer .demo__rotata,
@@ -796,10 +962,16 @@ html:has(.demo-future.demo--prelude) body {
 @media (max-width: 55.99rem) {
     .demo-future .product-rail {
         gap: 1.15rem;
-        padding-top: 1.35rem;
+        padding-top: 1.75rem;
         padding-bottom: calc(2.35rem + env(safe-area-inset-bottom, 0px));
         padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
         padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+    }
+
+    .demo-future .product-rail__kicker {
+        line-height: 1.45;
+        padding-top: 0.2rem;
+        overflow: visible;
     }
 }
 
@@ -932,16 +1104,16 @@ html:has(.demo-future.demo--prelude) body {
     border: 1px solid color-mix(in oklab, #1d1d1f 12%, transparent);
 }
 
-.demo-future .product-rail__swatch-fill--mist {
-    background: linear-gradient(145deg, #f0faf6, #ccefe2);
+.demo-future .product-rail__swatch-fill--porcelain {
+    background: linear-gradient(145deg, #fafafa, #e2e2e2);
 }
 
-.demo-future .product-rail__swatch-fill--forest {
-    background: linear-gradient(145deg, #1db87e, #007a52);
+.demo-future .product-rail__swatch-fill--slate {
+    background: linear-gradient(145deg, #c5cad3, #7d8796);
 }
 
-.demo-future .product-rail__swatch-fill--charcoal {
-    background: #3d4340;
+.demo-future .product-rail__swatch-fill--sage {
+    background: linear-gradient(145deg, #e2ebe4, #9eb5a4);
 }
 
 .demo-future .product-rail__tiers {
@@ -1160,8 +1332,7 @@ html:has(.demo-future.demo--prelude) body {
 }
 
 .demo-future.launch--embed .immersive__chrome,
-.demo-future.launch--embed .immersive__story,
-.demo-future.launch--embed .immersive__backdrop {
+.demo-future.launch--embed .immersive__story {
     display: none;
 }
 
@@ -1174,7 +1345,17 @@ html:has(.demo-future.demo--prelude) body {
         transition: none;
     }
 
+    .demo-future .prelude__hero--touch .prelude__target::before {
+        animation: none;
+    }
+
     .demo-future .immersive {
         animation: none !important;
+    }
+
+    .demo-future .launch__stage-veil {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: color-mix(in oklab, #e8e8ed 78%, transparent);
     }
 }

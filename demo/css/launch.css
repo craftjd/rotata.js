@@ -22,6 +22,10 @@ html.launch-root--embed body {
     top: max(0.35rem, env(safe-area-inset-top));
 }
 
+.demo-future.demo--phone-stage .launch-shell {
+    background: var(--body-bg);
+}
+
 .launch--embed.launch {
     min-height: 100dvh;
     height: 100dvh;
