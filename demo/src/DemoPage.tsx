@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Rotata, supportsRotata } from '@rotata/react';
 import type { RotataInstance } from 'rotata';
-import { buildImagePaths, frameAssetPath } from './buildImagePaths.js';
+import {
+    DESKTOP_FRAME_PATHS,
+    FRAME_COUNT_FULL,
+    FRAME_COUNT_PHONE,
+    FRAME_MOBILE_1280_BASE,
+    PHONE_FRAME_PATHS,
+    frameAssetPath
+} from './buildImagePaths.js';
 import { isEmbedMode } from './embed.js';
 import { A11Y } from './a11yCopy.js';
 import { ProductRail } from './ProductRail.js';
@@ -10,9 +17,12 @@ import { useCoarsePointer } from './useCoarsePointer.js';
 import { useIsMobilePhone } from './useIsMobilePhone.js';
 import { VIEWER_COPY } from './viewerCopy.js';
 
-const FRAME_COUNT = 72;
-const POSTER = frameAssetPath(1);
-const imagePaths = buildImagePaths(FRAME_COUNT);
+const POSTER_DESKTOP = frameAssetPath(1);
+const POSTER_PHONE = frameAssetPath(1, FRAME_MOBILE_1280_BASE);
+
+const PHONE_DECODE_MAX = 1024;
+const PHONE_LOAD_CONCURRENCY = 4;
+const PHONE_PREFETCH = 3;
 
 type ViewerPhase = 'idle' | 'loading' | 'ready';
 
@@ -140,10 +150,12 @@ export function DemoPage() {
     /** Desktop/tablet: keep viewer in DOM when hidden. Phones: mount only while live (defer one frame). */
     const rotataMounted =
         embed || (viewerMounted && !isMobilePhone) || (isMobilePhone && live && rotataLoadReady);
-    /** Prefetch duplicates in-flight decodes on mobile and worsens iOS memory spikes. */
-    const framePrefetch = isMobilePhone ? 0 : 12;
-    const frameLoadConcurrency = isMobilePhone ? 2 : undefined;
-    const frameDecodeMax = isMobilePhone ? 1024 : undefined;
+    const viewerImagePaths = isMobilePhone ? PHONE_FRAME_PATHS : DESKTOP_FRAME_PATHS;
+    const viewerFrameCount = isMobilePhone ? FRAME_COUNT_PHONE : FRAME_COUNT_FULL;
+    const viewerPoster = isMobilePhone ? POSTER_PHONE : POSTER_DESKTOP;
+    const framePrefetch = isMobilePhone ? PHONE_PREFETCH : 12;
+    const frameLoadConcurrency = isMobilePhone ? PHONE_LOAD_CONCURRENCY : undefined;
+    const frameDecodeMax = isMobilePhone ? PHONE_DECODE_MAX : undefined;
 
     const showBadge = live && (loadPercent >= 100 || phase === 'ready');
     const showImmersive = embed || live;
@@ -297,14 +309,14 @@ export function DemoPage() {
                                         instanceRef={rotataInstanceRef}
                                         id={embed ? 'rotata-embed' : 'rotata'}
                                         className="demo__rotata"
-                                        imagePaths={imagePaths}
-                                        images={FRAME_COUNT}
+                                        imagePaths={viewerImagePaths}
+                                        images={viewerFrameCount}
                                         sensitivity={8}
                                         requireClickToLoad={false}
                                         prefetchCount={framePrefetch}
                                         loadConcurrency={frameLoadConcurrency}
                                         decodeMaxDimension={frameDecodeMax}
-                                        posterSrc={POSTER}
+                                        posterSrc={viewerPoster}
                                         posterAlt={VIEWER_COPY.posterAlt}
                                         onLoadProgress={onLoadProgress}
                                         onReady={onReady}
