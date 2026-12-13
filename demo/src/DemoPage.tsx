@@ -6,6 +6,8 @@ import { isEmbedMode } from './embed.js';
 import { A11Y } from './a11yCopy.js';
 import { ProductRail } from './ProductRail.js';
 import { PreludeHeroButton } from './PreludeHeroButton.js';
+import { useCoarsePointer } from './useCoarsePointer.js';
+import { useIsMobilePhone } from './useIsMobilePhone.js';
 import { VIEWER_COPY } from './viewerCopy.js';
 
 const FRAME_COUNT = 72;
@@ -30,10 +32,12 @@ function liveStatus(live: boolean, phase: ViewerPhase, loadPercent: number): str
 export function DemoPage() {
     const capable = supportsRotata();
     const embed = isEmbedMode();
+    const coarsePointer = useCoarsePointer();
+    const isMobilePhone = useIsMobilePhone();
 
-    const [session, setSession] = useState(0);
+    const [viewerMounted, setViewerMounted] = useState(embed);
     const [live, setLive] = useState(embed);
-    const [phoneFrame, setPhoneFrame] = useState(false);
+    const [viewportMode, setViewportMode] = useState<'full' | 'phone'>('full');
     const rotataInstanceRef = useRef<RotataInstance | null>(null);
     const [phase, setPhase] = useState<ViewerPhase>(embed ? 'loading' : 'idle');
     const [loadPercent, setLoadPercent] = useState(0);
@@ -48,10 +52,7 @@ export function DemoPage() {
 
     const exitToPrelude = useCallback(() => {
         setLive(false);
-        setPhoneFrame(false);
-        setPhase('idle');
-        setLoadPercent(0);
-        setSession((value) => value + 1);
+        setViewportMode('full');
     }, []);
 
     useEffect(() => {
@@ -83,7 +84,13 @@ export function DemoPage() {
             cancelled = true;
             window.cancelAnimationFrame(raf);
         };
-    }, [phoneFrame, live, embed]);
+    }, [viewportMode, live, embed, isMobilePhone]);
+
+    useEffect(() => {
+        if (isMobilePhone && viewportMode === 'phone') {
+            setViewportMode('full');
+        }
+    }, [isMobilePhone, viewportMode]);
 
     const onLoadProgress = useCallback((percent: number) => {
         setPhase('loading');
@@ -103,12 +110,18 @@ export function DemoPage() {
         if (!capable) {
             return;
         }
+        setViewerMounted(true);
         setLive(true);
-        setPhase('loading');
-        setLoadPercent(0);
+        setViewportMode('full');
     }, [capable]);
 
     const showBadge = live && (loadPercent >= 100 || phase === 'ready');
+    const showImmersive = embed || live;
+    const previewPhone = !isMobilePhone && viewportMode === 'phone';
+    const phoneStage = live && !embed && previewPhone;
+    const showPreludePrimary = !embed && !live;
+    const showPreludeUnderlay = phoneStage;
+    const showPrelude = showPreludePrimary || showPreludeUnderlay;
 
     const rootClass = [
         'demo',
@@ -116,7 +129,9 @@ export function DemoPage() {
         'demo-future',
         live ? 'demo--live-site' : 'demo--prelude',
         phase === 'ready' ? 'demo--ready' : '',
-        phoneFrame ? 'demo--phone-frame' : '',
+        previewPhone ? 'demo--phone-frame' : '',
+        phoneStage ? 'demo--phone-stage' : '',
+        coarsePointer ? 'demo--touch' : '',
         embed ? 'launch--embed' : ''
     ]
         .filter(Boolean)
@@ -133,8 +148,20 @@ export function DemoPage() {
             </p>
 
             <div className="launch-shell">
-                {!live && !embed ? (
-                    <article className="prelude" id="device-view">
+                {phoneStage ? <div className="launch__stage-veil" aria-hidden="true" /> : null}
+
+                {!embed ? (
+                    <article
+                        className={[
+                            'prelude',
+                            showPreludeUnderlay ? 'prelude--underlay' : ''
+                        ]
+                            .filter(Boolean)
+                            .join(' ')}
+                        id={showPreludePrimary ? 'device-view' : undefined}
+                        hidden={!showPrelude}
+                        aria-hidden={showPreludeUnderlay}
+                    >
                         <div className="prelude__viewport">
                             <div className="prelude__scene">
                                 <PreludeHeroButton onActivate={enterLive} />
@@ -185,37 +212,29 @@ export function DemoPage() {
                     </article>
                 ) : null}
 
-                {live ? (
-                    <>
+                {viewerMounted || embed ? (
+                    <section
+                        className="immersive"
+                        id={showImmersive ? 'device-view' : undefined}
+                        hidden={!showImmersive}
+                        aria-label={A11Y.deviceView}
+                    >
                         {!embed ? (
-                            <button
-                                type="button"
-                                className="immersive__backdrop"
-                                aria-label={VIEWER_COPY.exitLive}
-                                onClick={exitToPrelude}
-                            />
-                        ) : null}
-
-                        <section className="immersive" id="device-view" aria-label={A11Y.deviceView}>
-                            {!embed ? (
-                                <header className="immersive__chrome viewer-copy">
-                                    <button type="button" className="immersive__back" onClick={exitToPrelude}>
-                                        {VIEWER_COPY.exitLive}
-                                    </button>
-                                    <div
-                                        className="immersive__dock"
-                                        role="toolbar"
-                                        aria-label={A11Y.previewToolbar}
-                                    >
+                            <header className="immersive__chrome viewer-copy">
+                                <button type="button" className="immersive__back" onClick={exitToPrelude}>
+                                    {VIEWER_COPY.exitLive}
+                                </button>
+                                {isMobilePhone ? null : (
+                                    <div className="immersive__dock" role="toolbar" aria-label={A11Y.previewToolbar}>
                                         <button
                                             type="button"
                                             className={[
                                                 'immersive__dock-btn',
-                                                !phoneFrame ? 'immersive__dock-btn--active' : ''
+                                                viewportMode === 'full' ? 'immersive__dock-btn--active' : ''
                                             ]
                                                 .filter(Boolean)
                                                 .join(' ')}
-                                            onClick={() => setPhoneFrame(false)}
+                                            onClick={() => setViewportMode('full')}
                                         >
                                             {VIEWER_COPY.shellFull}
                                         </button>
@@ -223,60 +242,59 @@ export function DemoPage() {
                                             type="button"
                                             className={[
                                                 'immersive__dock-btn',
-                                                phoneFrame ? 'immersive__dock-btn--active' : ''
+                                                viewportMode === 'phone' ? 'immersive__dock-btn--active' : ''
                                             ]
                                                 .filter(Boolean)
                                                 .join(' ')}
-                                            onClick={() => setPhoneFrame(true)}
+                                            onClick={() => setViewportMode('phone')}
                                         >
                                             {VIEWER_COPY.shellPhone}
                                         </button>
                                     </div>
-                                </header>
-                            ) : null}
+                                )}
+                            </header>
+                        ) : null}
 
-                            <div className="immersive__body">
-                                <div className="immersive__viewer">
-                                    {!capable ? (
-                                        <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
-                                    ) : (
-                                        <Rotata
-                                            key={session}
-                                            instanceRef={rotataInstanceRef}
-                                            id={embed ? 'rotata-embed' : 'rotata'}
-                                            className="demo__rotata"
-                                            imagePaths={imagePaths}
-                                            images={FRAME_COUNT}
-                                            sensitivity={8}
-                                            requireClickToLoad={false}
-                                            prefetchCount={12}
-                                            posterSrc={POSTER}
-                                            posterAlt={VIEWER_COPY.posterAlt}
-                                            onLoadProgress={onLoadProgress}
-                                            onReady={onReady}
-                                            onFirstDrag={onFirstDrag}
-                                        />
-                                    )}
+                        <div className="immersive__body">
+                            <div className="immersive__viewer">
+                                {!capable ? (
+                                    <p className="demo__fallback viewer-copy">{VIEWER_COPY.hintIdle}</p>
+                                ) : (
+                                    <Rotata
+                                        instanceRef={rotataInstanceRef}
+                                        id={embed ? 'rotata-embed' : 'rotata'}
+                                        className="demo__rotata"
+                                        imagePaths={imagePaths}
+                                        images={FRAME_COUNT}
+                                        sensitivity={8}
+                                        requireClickToLoad={false}
+                                        prefetchCount={12}
+                                        posterSrc={POSTER}
+                                        posterAlt={VIEWER_COPY.posterAlt}
+                                        onLoadProgress={onLoadProgress}
+                                        onReady={onReady}
+                                        onFirstDrag={onFirstDrag}
+                                    />
+                                )}
 
-                                    {live ? (
-                                        <span
-                                            className={[
-                                                'immersive__badge',
-                                                'viewer-copy',
-                                                showBadge ? 'immersive__badge--on' : ''
-                                            ]
-                                                .filter(Boolean)
-                                                .join(' ')}
-                                        >
-                                            {VIEWER_COPY.badgeReady}
-                                        </span>
-                                    ) : null}
-                                </div>
-
-                                {!embed ? <ProductRail /> : null}
+                                {live ? (
+                                    <span
+                                        className={[
+                                            'immersive__badge',
+                                            'viewer-copy',
+                                            showBadge ? 'immersive__badge--on' : ''
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' ')}
+                                    >
+                                        {VIEWER_COPY.badgeReady}
+                                    </span>
+                                ) : null}
                             </div>
-                        </section>
-                    </>
+
+                            {!embed ? <ProductRail /> : null}
+                        </div>
+                    </section>
                 ) : null}
             </div>
         </main>
